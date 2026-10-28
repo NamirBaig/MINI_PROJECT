@@ -5,13 +5,14 @@ import {
   EMERGENCY_SHELTERS,
   FLOOD_CHOKE_POINTS,
   type SafeRouteResult,
+  fetchLiveRoadRoute,
 } from '../services/safeRoutingService'
 import { BENGALURU_LAKES } from '../data/bengaluru'
 import { Navigation, Crosshair, Layers, Compass, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 import MapWeatherCanvasOverlay, { type WeatherOverlayMode, type WeatherIntensity } from './MapWeatherCanvasOverlay'
 import MapWeatherIsland from './MapWeatherIsland'
 
-export type BasemapTheme = 'wholesome' | 'stealth' | 'satellite' | 'cyber'
+export type BasemapTheme = 'wholesome'
 
 interface RealBengaluruMapProps {
   routeResult?: SafeRouteResult | null
@@ -34,7 +35,6 @@ export default function RealBengaluruMap({
   focusCoords,
   height = '100%',
   clickMode = 'none',
-  initialTheme = 'wholesome',
   weatherCondition = 'Light Rain',
   weatherTemp = 24,
 }: RealBengaluruMapProps) {
@@ -45,10 +45,10 @@ export default function RealBengaluruMap({
   const infrastructureLayerGroupRef = useRef<L.LayerGroup | null>(null)
   const userLiveLayerGroupRef = useRef<L.LayerGroup | null>(null)
 
-  const [activeTheme, setActiveTheme] = useState<BasemapTheme>(initialTheme)
   const [showShelters, setShowShelters] = useState(true)
   const [showChokePoints, setShowChokePoints] = useState(true)
   const [showLakes, setShowLakes] = useState(true)
+  const [liveRoadCoords, setLiveRoadCoords] = useState<[number, number][] | null>(null)
 
   // In-map dynamic weather states
   const [weatherMode, setWeatherMode] = useState<WeatherOverlayMode>(() => {
@@ -62,20 +62,20 @@ export default function RealBengaluruMap({
   })
   const [weatherIntensity, setWeatherIntensity] = useState<WeatherIntensity>('moderate')
 
-  // 1. Initialize Map
+  // 1. Initialize Full World Map (Snap Map & Bump Style - No Regional Boundaries)
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return
 
     const map = L.map(mapContainerRef.current, {
       center: [12.9716, 77.5946],
-      zoom: 11,
+      zoom: 12,
       zoomControl: false,
       attributionControl: false,
-      maxBounds: [
-        [12.65, 77.20],
-        [13.45, 77.95],
-      ],
-      minZoom: 10,
+      minZoom: 2,
+      maxZoom: 19,
+      worldCopyJump: true,
+      inertia: true,
+      inertiaDeceleration: 3000,
     })
 
     // Setup Layer Groups
@@ -89,6 +89,18 @@ export default function RealBengaluruMap({
     routeLayerGroupRef.current = routeGroup
     userLiveLayerGroupRef.current = userGroup
     mapInstanceRef.current = map
+
+    // ─── Free Full-World Pastel Cartography (CartoDB Voyager) ───
+    // Global coverage from Zoom 2 to 19, 100% Free, Zero API Keys, Zero Watermarks
+    const globalTiles = L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+      {
+        subdomains: ['a', 'b', 'c', 'd'],
+        maxZoom: 19,
+        className: 'carto-voyager-wholesome',
+      }
+    )
+    tileGroup.addLayer(globalTiles)
 
     // Handle map clicks
     map.on('click', (e: L.LeafletMouseEvent) => {
@@ -115,57 +127,6 @@ export default function RealBengaluruMap({
     }
   }, [])
 
-  // 2. Basemap Tile Rendering (Switchable & Free - Zero API Keys, Zero Watermarks)
-  useEffect(() => {
-    const group = tileLayerGroupRef.current
-    if (!group) return
-    group.clearLayers()
-
-    if (activeTheme === 'wholesome') {
-      // Snapchat / Bump Style Wholesome Pastel Cartography (CartoDB Voyager)
-      const voyagerLayer = L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        {
-          subdomains: ['a', 'b', 'c', 'd'],
-          maxZoom: 19,
-          className: 'carto-voyager-wholesome',
-        }
-      )
-      group.addLayer(voyagerLayer)
-    } else if (activeTheme === 'stealth') {
-      // Esri World Dark Gray Base + Reference (High-contrast, genuine black GIS canvas)
-      const baseLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 18, className: 'esri-dark-base' }
-      )
-      const refLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 18, className: 'esri-dark-ref' }
-      )
-      group.addLayer(baseLayer)
-      group.addLayer(refLayer)
-    } else if (activeTheme === 'satellite') {
-      // Esri World Imagery (Night Satellite with road labels)
-      const satLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 18, className: 'esri-satellite' }
-      )
-      const refLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 18, className: 'esri-dark-ref' }
-      )
-      group.addLayer(satLayer)
-      group.addLayer(refLayer)
-    } else {
-      // Cyberpunk OpenStreetMap Dark
-      const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        subdomains: ['a', 'b', 'c'],
-        maxZoom: 19,
-        className: 'dark-tiles',
-      })
-      group.addLayer(osmLayer)
-    }
-  }, [activeTheme])
 
   // 3. User Live Location Pin & Concentric Radar Waves
   useEffect(() => {
@@ -470,7 +431,7 @@ export default function RealBengaluruMap({
     }
   }, [showLakes, showShelters, showChokePoints, onSelectShelter])
 
-  // 5. Routes Rendering (Hazardous Red + Safe Green Detour + Alternate Blue Ridge)
+  // 5. Routes Rendering (Google Maps Double-Casing Style + Live Street Curves)
   useEffect(() => {
     const map = mapInstanceRef.current
     const group = routeLayerGroupRef.current
@@ -479,90 +440,259 @@ export default function RealBengaluruMap({
 
     if (!routeResult) return
 
-    // A. Hazardous Blocked Path (Dashed Red Line)
-    if (routeResult.hasFloodHazard && routeResult.hazardousPath) {
-      const redLine = L.polyline(routeResult.hazardousPath, {
-        color: '#EF4444',
-        weight: 4.5,
-        dashArray: '8, 8',
-        opacity: 0.9,
+    let isSubscribed = true
+
+    // Fetch turn-by-turn road geometry from OSRM for authentic Google Maps street curves
+    const detourPoint = (routeResult.hasFloodHazard && routeResult.safePath.length > 2)
+      ? routeResult.safePath[Math.floor(routeResult.safePath.length / 2)]
+      : undefined
+
+    fetchLiveRoadRoute(
+      routeResult.source.lat,
+      routeResult.source.lng,
+      routeResult.destination.lat,
+      routeResult.destination.lng,
+      detourPoint ? detourPoint[0] : undefined,
+      detourPoint ? detourPoint[1] : undefined
+    ).then(res => {
+      if (isSubscribed && res?.coordinates && res.coordinates.length > 0) {
+        setLiveRoadCoords(res.coordinates)
+      }
+    })
+
+    const effectivePath = (liveRoadCoords && liveRoadCoords.length > 1)
+      ? liveRoadCoords
+      : routeResult.safePath
+
+    // A. Alternative Inactive Routes (Google Maps Gray Polylines)
+    if (routeResult.alternatives && routeResult.alternatives.length > 1) {
+      routeResult.alternatives.forEach(alt => {
+        if (alt.id !== routeResult.selectedAlternativeId && alt.path.length > 1) {
+          const altCasing = L.polyline(alt.path, {
+            color: '#5F6368',
+            weight: 7,
+            opacity: 0.65,
+            lineCap: 'round',
+            lineJoin: 'round',
+          })
+          const altCore = L.polyline(alt.path, {
+            color: '#BDC1C6',
+            weight: 4.5,
+            opacity: 0.9,
+            lineCap: 'round',
+            lineJoin: 'round',
+          })
+          group.addLayer(altCasing)
+          group.addLayer(altCore)
+        }
       })
-      redLine.bindPopup(`
-        <div style="background:#140808; color:#fff; padding:10px; border-radius:8px; border:1px solid #EF4444;">
-          <b style="color:#EF4444;">⚠️ Blocked / Inundated Corridor</b>
-          <div style="font-size:11px; color:#ddd; margin-top:2px;">
-            Crosses ${routeResult.blockedHazardName} (${routeResult.hazardWaterDepth} water). Divert via safe detour.
+    }
+
+    // B. Blocked / Flood Hazard Corridor (Google Red Traffic Style)
+    if (routeResult.hasFloodHazard && routeResult.hazardousPath) {
+      const hazCasing = L.polyline(routeResult.hazardousPath, {
+        color: '#7F1D1D',
+        weight: 8,
+        opacity: 0.9,
+        lineCap: 'round',
+        lineJoin: 'round',
+      })
+      const hazLine = L.polyline(routeResult.hazardousPath, {
+        color: '#EA4335',
+        weight: 5,
+        dashArray: '6, 6',
+        opacity: 0.95,
+        lineCap: 'round',
+        lineJoin: 'round',
+      })
+      hazLine.bindPopup(`
+        <div style="background:#1B0A0A; color:#fff; padding:10px 14px; border-radius:12px; border:1.5px solid #EF4444; font-family:sans-serif; box-shadow:0 8px 24px rgba(0,0,0,0.8);">
+          <b style="color:#EF4444; font-size:13px;">⚠️ Blocked Flood Corridor</b>
+          <div style="font-size:11.5px; color:#ddd; margin-top:3px;">
+            Impasse at ${routeResult.blockedHazardName} (${routeResult.hazardWaterDepth} flood depth). Safe detour active.
           </div>
         </div>
       `)
-      group.addLayer(redLine)
+      group.addLayer(hazCasing)
+      group.addLayer(hazLine)
     }
 
-    // B. Safe Detour Polyline (Glowing Neon Emerald Line)
-    const greenLine = L.polyline(routeResult.safePath, {
-      color: '#10B981',
-      weight: 6,
+    // C. Google Maps Primary Route (Signature Double Casing: Dark Blue Outline + Vibrant Royal Blue Core)
+    const gmapsCasing = L.polyline(effectivePath, {
+      color: '#1A56DB',
+      weight: 9,
       opacity: 0.95,
       lineCap: 'round',
       lineJoin: 'round',
     })
-    greenLine.bindPopup(`
-      <div style="background:#0c1510; color:#fff; padding:10px; border-radius:8px; border:1px solid #10B981;">
-        <b style="color:#34D399;">🛡️ Verified Safe High-Ground Route</b>
-        <div style="font-size:11px; color:#ddd; margin-top:2px;">
-          Distance: ${routeResult.safeDistanceKm} km · Est. Time: ${routeResult.safeEstMinutes} mins
+
+    const gmapsCore = L.polyline(effectivePath, {
+      color: '#4285F4',
+      weight: 6,
+      opacity: 1.0,
+      lineCap: 'round',
+      lineJoin: 'round',
+    })
+
+    // Inner subtle white dashed directional pulse
+    const gmapsDash = L.polyline(effectivePath, {
+      color: '#FFFFFF',
+      weight: 2,
+      dashArray: '6, 16',
+      opacity: 0.75,
+      lineCap: 'round',
+      lineJoin: 'round',
+    })
+
+    gmapsCore.bindPopup(`
+      <div style="background:#0F172A; color:#fff; padding:12px 16px; border-radius:14px; border:1.5px solid #4285F4; font-family:sans-serif; box-shadow:0 10px 28px rgba(0,0,0,0.8);">
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#4285F4;"></span>
+          <b style="color:#60A5FA; font-size:13px;">Google Maps Navigation Safe Route</b>
         </div>
-        <div style="font-size:10px; color:#10B981; font-weight:700; margin-top:3px;">
-          Zero active flood hazards detected.
+        <div style="font-size:12px; color:#E2E8F0; margin-top:4px;">
+          Distance: <b>${routeResult.safeDistanceKm} km</b> · Est. Time: <b style="color:#34D399;">${routeResult.safeEstMinutes} mins</b>
+        </div>
+        <div style="font-size:11px; color:#94A3B8; margin-top:2px;">
+          High-ground corridor · Zero flood choke points
         </div>
       </div>
     `)
-    group.addLayer(greenLine)
 
-    // C. Source (A) & Destination (B) Markers
+    group.addLayer(gmapsCasing)
+    group.addLayer(gmapsCore)
+    group.addLayer(gmapsDash)
+
+    // D. Google Maps Floating ETA Duration Badge on Route Midpoint
+    if (effectivePath.length > 0) {
+      const midIdx = Math.floor(effectivePath.length / 2)
+      const midCoord = effectivePath[midIdx] || effectivePath[0]
+
+      const etaIcon = L.divIcon({
+        className: 'gmaps-eta-pill-marker',
+        html: `
+          <div style="
+            background: #FFFFFF;
+            color: #202124;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0,0,0,0.12);
+            border: 1px solid #DADCE0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            user-select: none;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+          ">
+            <span style="color: #188038; font-weight: 800; font-size: 13px;">${routeResult.safeEstMinutes} min</span>
+            <span style="color: #5F6368; font-size: 11.5px; font-weight: 600;">(${routeResult.safeDistanceKm} km)</span>
+            <span style="
+              background: #E6F4EA;
+              color: #137333;
+              font-size: 10px;
+              font-weight: 800;
+              padding: 2px 7px;
+              border-radius: 12px;
+              letter-spacing: 0.3px;
+            ">Fastest</span>
+          </div>
+        `,
+        iconSize: [0, 0],
+      })
+      group.addLayer(L.marker(midCoord, { icon: etaIcon, zIndexOffset: 850 }))
+    }
+
+    // E. Origin Pin (Google Maps Clean Green Pin with Pulse)
     const sourceIcon = L.divIcon({
-      className: 'route-source-pin',
+      className: 'gmaps-origin-pin',
       html: `
-        <div style="
-          padding: 5px 10px; border-radius: 8px;
-          background: #10B981; color: #030604; font-weight: 900; font-size: 11px;
-          border: 1.5px solid #34D399; box-shadow: 0 0 16px rgba(16, 185, 129, 0.9);
-          white-space: nowrap; transform: translate(-50%, -100%);
-        ">
-          🟢 A: ${routeResult.source.name}
+        <div style="display:flex; flex-direction:column; align-items:center; transform: translate(-50%, -100%);">
+          <div style="
+            background: #FFFFFF;
+            color: #188038;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-weight: 800;
+            font-size: 11.5px;
+            padding: 4px 10px;
+            border-radius: 14px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+            border: 1.5px solid #188038;
+            white-space: nowrap;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+          ">
+            <span style="width:7px; height:7px; border-radius:50%; background:#188038;"></span>
+            ${routeResult.source.name}
+          </div>
+          <div style="
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #188038;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+          "></div>
         </div>
       `,
       iconSize: [0, 0],
     })
 
+    // F. Destination Pin (Google Maps Signature Red Teardrop Marker)
     const destIcon = L.divIcon({
-      className: 'route-dest-pin',
+      className: 'gmaps-dest-pin',
       html: `
-        <div style="
-          padding: 5px 10px; border-radius: 8px;
-          background: #EF4444; color: #FFFFFF; font-weight: 900; font-size: 11px;
-          border: 1.5px solid #F87171; box-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
-          white-space: nowrap; transform: translate(-50%, -100%);
-        ">
-          🔴 B: ${routeResult.destination.name}
+        <div style="display:flex; flex-direction:column; align-items:center; transform: translate(-50%, -100%);">
+          <div style="
+            background: #FFFFFF;
+            color: #D93025;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-weight: 800;
+            font-size: 11.5px;
+            padding: 4px 10px;
+            border-radius: 14px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+            border: 1.5px solid #D93025;
+            white-space: nowrap;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+          ">
+            <span style="width:7px; height:7px; border-radius:50%; background:#EA4335;"></span>
+            ${routeResult.destination.name}
+          </div>
+          <svg width="28" height="38" viewBox="0 0 28 38" fill="none" style="filter: drop-shadow(0 3px 8px rgba(0,0,0,0.35));">
+            <path d="M14 0C6.27 0 0 6.27 0 14C0 24.5 14 38 14 38C14 38 28 24.5 28 14C28 6.27 21.73 0 14 0Z" fill="#EA4335"/>
+            <circle cx="14" cy="14" r="5" fill="#FFFFFF"/>
+            <circle cx="14" cy="14" r="2.8" fill="#B31412"/>
+          </svg>
         </div>
       `,
       iconSize: [0, 0],
     })
 
-    group.addLayer(L.marker([routeResult.source.lat, routeResult.source.lng], { icon: sourceIcon }))
-    group.addLayer(L.marker([routeResult.destination.lat, routeResult.destination.lng], { icon: destIcon }))
+    group.addLayer(L.marker([routeResult.source.lat, routeResult.source.lng], { icon: sourceIcon, zIndexOffset: 900 }))
+    group.addLayer(L.marker([routeResult.destination.lat, routeResult.destination.lng], { icon: destIcon, zIndexOffset: 900 }))
 
     // Smoothly fit bounds
     try {
-      const bounds = greenLine.getBounds()
+      const bounds = gmapsCasing.getBounds()
       if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [60, 60], maxZoom: 14 })
+        map.fitBounds(bounds, { padding: [60, 60], maxZoom: 15 })
       }
     } catch {
       // Fallback
     }
-  }, [routeResult])
+
+    return () => {
+      isSubscribed = false
+    }
+  }, [routeResult, liveRoadCoords])
 
   // 6. Camera Pan/Fly to Focus
   useEffect(() => {
@@ -765,85 +895,6 @@ export default function RealBengaluruMap({
           <ZoomOut size={16} />
         </button>
 
-        {/* Theme Switcher Toggle */}
-        <div style={{
-          background: 'rgba(9, 14, 11, 0.92)',
-          border: '1px solid rgba(255, 255, 255, 0.15)',
-          borderRadius: 10,
-          padding: 3,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
-        }}>
-          <button
-            type="button"
-            onClick={() => setActiveTheme('wholesome')}
-            title="Snapchat Map & Bump Wholesome Style"
-            style={{
-              padding: '5px 8px',
-              borderRadius: 6,
-              background: activeTheme === 'wholesome' ? 'linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(59, 130, 246, 0.35))' : 'transparent',
-              border: activeTheme === 'wholesome' ? '1.5px solid #F472B6' : 'none',
-              color: activeTheme === 'wholesome' ? '#F9A8D4' : '#AAAAAA',
-              fontSize: 10,
-              fontWeight: 800,
-              cursor: 'pointer',
-            }}
-          >
-            ✨ Wholesome
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTheme('stealth')}
-            title="Stealth Black GIS Canvas"
-            style={{
-              padding: '5px 8px',
-              borderRadius: 6,
-              background: activeTheme === 'stealth' ? 'rgba(16, 185, 129, 0.25)' : 'transparent',
-              border: activeTheme === 'stealth' ? '1px solid #10B981' : 'none',
-              color: activeTheme === 'stealth' ? '#34D399' : '#AAAAAA',
-              fontSize: 10,
-              fontWeight: 800,
-              cursor: 'pointer',
-            }}
-          >
-            🕶️ Stealth
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTheme('satellite')}
-            title="Night Satellite Imagery"
-            style={{
-              padding: '5px 8px',
-              borderRadius: 6,
-              background: activeTheme === 'satellite' ? 'rgba(59, 130, 246, 0.25)' : 'transparent',
-              border: activeTheme === 'satellite' ? '1px solid #3B82F6' : 'none',
-              color: activeTheme === 'satellite' ? '#60A5FA' : '#AAAAAA',
-              fontSize: 10,
-              fontWeight: 800,
-              cursor: 'pointer',
-            }}
-          >
-            🛰️ Satellite
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTheme('cyber')}
-            title="OpenStreetMap Dark"
-            style={{
-              padding: '5px 8px',
-              borderRadius: 6,
-              background: activeTheme === 'cyber' ? 'rgba(239, 68, 68, 0.25)' : 'transparent',
-              border: activeTheme === 'cyber' ? '1px solid #EF4444' : 'none',
-              color: activeTheme === 'cyber' ? '#F87171' : '#AAAAAA',
-              fontSize: 10,
-              fontWeight: 800,
-              cursor: 'pointer',
-            }}
-          >
-            🗺️ Cyber
-          </button>
-        </div>
       </div>
 
       {/* Floating Map Legend (Top Left) */}
@@ -867,14 +918,14 @@ export default function RealBengaluruMap({
         maxWidth: 240,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: 6 }}>
-          <b style={{ color: '#34D399', fontSize: 11, letterSpacing: 0.5 }}>BENGALURU GIS GRID</b>
-          <span style={{ fontSize: 10, color: 'var(--tx-muted)' }}>{activeTheme.toUpperCase()}</span>
+          <b style={{ color: '#38BDF8', fontSize: 11, letterSpacing: 0.5 }}>GLOBAL LIVE RADAR</b>
+          <span style={{ fontSize: 10, color: '#34D399', fontWeight: 800 }}>WORLDWIDE</span>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 12, height: 4, borderRadius: 2, background: '#10B981', boxShadow: '0 0 8px #10B981' }} />
-            <span style={{ fontSize: 11, color: '#FFFFFF' }}>Safe Corridor</span>
+            <span style={{ width: 14, height: 5, borderRadius: 2, background: '#4285F4', boxShadow: '0 0 8px #4285F4' }} />
+            <span style={{ fontSize: 11, color: '#93C5FD' }}>Google Route</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -883,12 +934,12 @@ export default function RealBengaluruMap({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ fontSize: 13 }}>🛡️</span>
-            <span style={{ fontSize: 11, color: '#34D399' }}>High Shelter</span>
+            <span style={{ fontSize: 13 }}>🏡</span>
+            <span style={{ fontSize: 11, color: '#34D399' }}>Safe Haven</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#38BDF8', boxShadow: '0 0 8px #38BDF8' }} />
+            <span style={{ fontSize: 13 }}>🧑‍🚀</span>
             <span style={{ fontSize: 11, color: '#60A5FA' }}>Your GPS</span>
           </div>
         </div>

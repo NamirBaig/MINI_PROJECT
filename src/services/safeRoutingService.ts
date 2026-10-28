@@ -331,3 +331,45 @@ export function calculateSafeRoute(
     nearestShelter,
   }
 }
+
+/**
+ * Fetches turn-by-turn driving street geometry from Open Source Routing Machine (OSRM)
+ * Returns high-density street coordinates [[lat, lng], ...] for Google Maps level fidelity
+ */
+export async function fetchLiveRoadRoute(
+  startLat: number,
+  startLng: number,
+  endLat: number,
+  endLng: number,
+  viaLat?: number,
+  viaLng?: number
+): Promise<{ coordinates: [number, number][]; distanceKm: number; durationMins: number } | null> {
+  try {
+    const coordsStr = viaLat && viaLng
+      ? `${startLng},${startLat};${viaLng},${viaLat};${endLng},${endLat}`
+      : `${startLng},${startLat};${endLng},${endLat}`
+
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 4000)
+
+    const res = await fetch(
+      `https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`,
+      { signal: controller.signal }
+    )
+    clearTimeout(timeoutId)
+
+    if (!res.ok) return null
+    const json = await res.json()
+    if (json.code === 'Ok' && json.routes?.[0]?.geometry?.coordinates) {
+      const coordinates: [number, number][] = json.routes[0].geometry.coordinates.map(
+        ([lng, lat]: [number, number]) => [lat, lng]
+      )
+      const distanceKm = Math.round((json.routes[0].distance / 1000) * 10) / 10
+      const durationMins = Math.max(3, Math.round(json.routes[0].duration / 60))
+      return { coordinates, distanceKm, durationMins }
+    }
+  } catch (_err) {
+    // Graceful offline fallback to calculated path
+  }
+  return null
+}
