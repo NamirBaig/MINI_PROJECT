@@ -696,6 +696,31 @@ export default function RiskMap({ weatherData }: RiskMapProps = {}) {
               </button>
             </div>
 
+            {/* ─── GOOGLE MAPS DIRECT NAVIGATION BUTTON ─── */}
+            <a
+              href={`https://www.google.com/maps/dir/?api=1&origin=${routeResult.source.lat},${routeResult.source.lng}&destination=${routeResult.destination.lat},${routeResult.destination.lng}&travelmode=driving`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: '12px 16px',
+                borderRadius: 12,
+                background: 'linear-gradient(135deg, #1A73E8 0%, #1557B0 100%)',
+                color: '#FFFFFF',
+                fontWeight: 800,
+                fontSize: 13,
+                textDecoration: 'none',
+                boxShadow: '0 4px 18px rgba(26, 115, 232, 0.45)',
+                border: '1.5px solid rgba(255, 255, 255, 0.25)',
+                transition: 'all 0.2s',
+              }}
+            >
+              <Navigation size={16} /> Open Turn-by-Turn in Google Maps
+            </a>
+
             {/* ─── TURN-BY-TURN INSTRUCTIONS ACCORDION ─── */}
             <div className="bento-card" style={{ padding: '12px 16px' }}>
               <div

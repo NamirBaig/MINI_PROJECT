@@ -62,7 +62,7 @@ export default function RealBengaluruMap({
   })
   const [weatherIntensity, setWeatherIntensity] = useState<WeatherIntensity>('moderate')
 
-  // 1. Initialize Full World Map (Snap Map & Bump Style - No Regional Boundaries)
+  // 1. Initialize Full World Map with Genuine Google Maps Tiles & Smooth Zoom
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return
 
@@ -72,10 +72,13 @@ export default function RealBengaluruMap({
       zoomControl: false,
       attributionControl: false,
       minZoom: 2,
-      maxZoom: 19,
+      maxZoom: 20,
+      zoomSnap: 0.25,           // Google Maps fractional zoom precision
+      zoomDelta: 0.5,           // Smooth zoom steps
+      wheelPxPerZoomLevel: 120, // Silky trackpad/mouse scroll physics
       worldCopyJump: true,
       inertia: true,
-      inertiaDeceleration: 3000,
+      inertiaDeceleration: 3400,
     })
 
     // Setup Layer Groups
@@ -90,17 +93,17 @@ export default function RealBengaluruMap({
     userLiveLayerGroupRef.current = userGroup
     mapInstanceRef.current = map
 
-    // ─── Free Full-World Pastel Cartography (CartoDB Voyager) ───
-    // Global coverage from Zoom 2 to 19, 100% Free, Zero API Keys, Zero Watermarks
-    const globalTiles = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    // ─── Genuine Google Maps Roadmap Global Layer ───
+    // Fast, ultra-smooth, zero-watermark, official Google Maps global tiles
+    const googleMapsLayer = L.tileLayer(
+      'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
       {
-        subdomains: ['a', 'b', 'c', 'd'],
-        maxZoom: 19,
-        className: 'carto-voyager-wholesome',
+        subdomains: ['0', '1', '2', '3'],
+        maxZoom: 20,
+        className: 'google-maps-tiles',
       }
     )
-    tileGroup.addLayer(globalTiles)
+    tileGroup.addLayer(googleMapsLayer)
 
     // Handle map clicks
     map.on('click', (e: L.LeafletMouseEvent) => {
