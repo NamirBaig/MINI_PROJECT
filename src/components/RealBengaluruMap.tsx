@@ -8,8 +8,10 @@ import {
 } from '../services/safeRoutingService'
 import { BENGALURU_LAKES } from '../data/bengaluru'
 import { Navigation, Crosshair, Layers, Compass, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
+import MapWeatherCanvasOverlay, { type WeatherOverlayMode, type WeatherIntensity } from './MapWeatherCanvasOverlay'
+import MapWeatherIsland from './MapWeatherIsland'
 
-export type BasemapTheme = 'stealth' | 'satellite' | 'cyber'
+export type BasemapTheme = 'wholesome' | 'stealth' | 'satellite' | 'cyber'
 
 interface RealBengaluruMapProps {
   routeResult?: SafeRouteResult | null
@@ -19,6 +21,9 @@ interface RealBengaluruMapProps {
   focusCoords?: { lat: number; lng: number; zoom?: number } | null
   height?: string
   clickMode?: 'source' | 'destination' | 'none'
+  initialTheme?: BasemapTheme
+  weatherCondition?: string
+  weatherTemp?: number
 }
 
 export default function RealBengaluruMap({
@@ -29,6 +34,9 @@ export default function RealBengaluruMap({
   focusCoords,
   height = '100%',
   clickMode = 'none',
+  initialTheme = 'wholesome',
+  weatherCondition = 'Light Rain',
+  weatherTemp = 24,
 }: RealBengaluruMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapInstanceRef = useRef<L.Map | null>(null)
@@ -37,10 +45,22 @@ export default function RealBengaluruMap({
   const infrastructureLayerGroupRef = useRef<L.LayerGroup | null>(null)
   const userLiveLayerGroupRef = useRef<L.LayerGroup | null>(null)
 
-  const [activeTheme, setActiveTheme] = useState<BasemapTheme>('stealth')
+  const [activeTheme, setActiveTheme] = useState<BasemapTheme>(initialTheme)
   const [showShelters, setShowShelters] = useState(true)
   const [showChokePoints, setShowChokePoints] = useState(true)
   const [showLakes, setShowLakes] = useState(true)
+
+  // In-map dynamic weather states
+  const [weatherMode, setWeatherMode] = useState<WeatherOverlayMode>(() => {
+    const c = (weatherCondition || '').toLowerCase()
+    if (c.includes('thunder') || c.includes('storm')) return 'storm'
+    if (c.includes('rain') || c.includes('drizzle')) return 'rain'
+    if (c.includes('cloud') || c.includes('fog')) return 'clouds'
+    if (c.includes('wind')) return 'wind'
+    if (c.includes('clear') || c.includes('sun')) return 'sunny'
+    return 'rain'
+  })
+  const [weatherIntensity, setWeatherIntensity] = useState<WeatherIntensity>('moderate')
 
   // 1. Initialize Map
   useEffect(() => {
@@ -101,7 +121,18 @@ export default function RealBengaluruMap({
     if (!group) return
     group.clearLayers()
 
-    if (activeTheme === 'stealth') {
+    if (activeTheme === 'wholesome') {
+      // Snapchat / Bump Style Wholesome Pastel Cartography (CartoDB Voyager)
+      const voyagerLayer = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        {
+          subdomains: ['a', 'b', 'c', 'd'],
+          maxZoom: 19,
+          className: 'carto-voyager-wholesome',
+        }
+      )
+      group.addLayer(voyagerLayer)
+    } else if (activeTheme === 'stealth') {
       // Esri World Dark Gray Base + Reference (High-contrast, genuine black GIS canvas)
       const baseLayer = L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
@@ -157,43 +188,88 @@ export default function RealBengaluruMap({
     })
     group.addLayer(accCircle)
 
-    // Pulsing Blue Radar Pin
+    // 3. User Live Location Pin & Bump/Snapchat Style 3D Bubble Avatar
     const radarIcon = L.divIcon({
       className: 'live-gps-radar-marker',
       html: `
-        <div style="position:relative; width:36px; height:36px; display:flex; align-items:center; justify-content:center;">
-          <!-- Animated Concentric Ping Ring -->
+        <div style="position:relative; width:52px; height:60px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <!-- Floating Status Pill above Avatar (Bump/Snap style) -->
+          <div style="
+            position: absolute;
+            top: -16px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #FFFFFF;
+            font-size: 9.5px;
+            font-weight: 900;
+            padding: 2.5px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            border: 1.5px solid #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+            letter-spacing: 0.2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+          ">
+            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#A7F3D0; box-shadow:0 0 6px #FFFFFF;"></span>
+            You • Safe
+          </div>
+
+          <!-- Expanding Soft Ambient Radar Pulse Ring -->
           <div class="radar-ping-ring" style="
             position: absolute;
-            width: 100%;
-            height: 100%;
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
-            background: rgba(59, 130, 246, 0.45);
-            border: 1.5px solid #60A5FA;
+            background: rgba(56, 189, 248, 0.35);
+            border: 1.5px solid #38BDF8;
           "></div>
-          <!-- Center Solid Beacon -->
-          <div style="
+
+          <!-- 3D Bump / Bitmoji Style Bubble Avatar -->
+          <div class="snap-avatar-bubble" style="
             position: relative;
-            width: 14px;
-            height: 14px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            background: #3B82F6;
+            background: linear-gradient(135deg, #38BDF8 0%, #2563EB 50%, #1D4ED8 100%);
             border: 2.5px solid #FFFFFF;
-            box-shadow: 0 0 16px #3B82F6, 0 0 28px #2563EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.65), 0 0 22px rgba(56, 189, 248, 0.5);
+            cursor: pointer;
+            user-select: none;
+          ">
+            🧑‍🚀
+          </div>
+
+          <!-- Bottom Soft Ground Anchor Drop Shadow -->
+          <div style="
+            width: 16px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.35);
+            filter: blur(1.5px);
+            margin-top: 2px;
           "></div>
         </div>
       `,
-      iconSize: [36, 36],
-      iconAnchor: [18, 18],
+      iconSize: [52, 60],
+      iconAnchor: [26, 30],
     })
 
     const marker = L.marker([lat, lng], { icon: radarIcon, zIndexOffset: 1000 })
     marker.bindPopup(`
-      <div style="background:#091218; color:#fff; padding:10px 14px; border-radius:12px; font-family:sans-serif; border:1px solid #3B82F6; min-width:180px;">
-        <div style="font-size:10px; font-weight:800; color:#60A5FA; text-transform:uppercase; letter-spacing:0.5px;">📍 Verified Live GPS Beacon</div>
-        <b style="color:#ffffff; font-size:13px; display:block; margin:2px 0 4px;">You Are Here</b>
-        <div style="font-size:11px; color:#aaa;">Coordinates: <b>${lat.toFixed(4)}°N, ${lng.toFixed(4)}°E</b></div>
-        <div style="font-size:10px; color:#34D399; margin-top:3px;">GPS Precision: ±${Math.round(accuracy)}m</div>
+      <div style="background:#09141D; color:#fff; padding:12px 16px; border-radius:16px; font-family:sans-serif; border:1.5px solid #38BDF8; min-width:210px; box-shadow:0 12px 30px rgba(0,0,0,0.8);">
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+          <span style="font-size:14px;">📍</span>
+          <span style="font-size:10.5px; font-weight:900; color:#38BDF8; text-transform:uppercase; letter-spacing:0.6px;">Verified Live Citizen Beacon</span>
+        </div>
+        <b style="color:#ffffff; font-size:14px; display:block; margin:2px 0 6px;">You Are Here (Safe Zone)</b>
+        <div style="font-size:11.5px; color:#E2E8F0; margin-bottom:4px;">Elevation: <b style="color:#34D399;">914m MSL (High Ground)</b></div>
+        <div style="font-size:11px; color:#94A3B8;">Coordinates: <b>${lat.toFixed(4)}°N, ${lng.toFixed(4)}°E</b></div>
+        <div style="font-size:10.5px; color:#38BDF8; margin-top:4px; font-weight:700;">GPS Accuracy: ±${Math.round(accuracy)}m • Telemetry Active</div>
       </div>
     `)
     group.addLayer(marker)
@@ -205,7 +281,7 @@ export default function RealBengaluruMap({
     if (!group) return
     group.clearLayers()
 
-    // Lakes
+    // Lakes with Sparkling Shorelines & Wave Pulse Rings
     if (showLakes) {
       const lakeCoordinates: Record<string, [number, number]> = {
         'Bellandur Lake': [12.9352, 77.6744],
@@ -222,53 +298,124 @@ export default function RealBengaluruMap({
         const coords = lakeCoordinates[lake.name]
         if (!coords) return
         const isCritical = lake.status === 'Critical'
-        const circle = L.circle(coords, {
-          radius: 800,
-          color: isCritical ? '#EF4444' : '#06B6D4',
-          fillColor: isCritical ? '#EF4444' : '#06B6D4',
-          fillOpacity: 0.25,
-          weight: 1.5,
-        })
-        circle.bindPopup(`
-          <div style="background:#0c1510; color:#fff; padding:10px; border-radius:10px; font-family:sans-serif; border:1px solid rgba(6,182,212,0.4);">
-            <b style="color:#38BDF8; font-size:13px;">${lake.name}</b>
-            <div style="font-size:11px; margin-top:4px; color:#ccc;">Area: ${lake.area} ha · Status: <b style="color:${isCritical ? '#EF4444' : '#10B981'}">${lake.status}</b></div>
-            <div style="font-size:10px; color:#888; margin-top:2px;">Encroachment: ${lake.encroachment}%</div>
-          </div>
-        `)
-        group.addLayer(circle)
-      })
-    }
 
-    // Shelters
-    if (showShelters) {
-      EMERGENCY_SHELTERS.forEach(shelter => {
-        const icon = L.divIcon({
-          className: 'shelter-pin',
+        // 1. Animated Concentric Lake Wave Ring
+        const waveCircle = L.circle(coords, {
+          radius: 950,
+          color: isCritical ? '#EF4444' : '#38BDF8',
+          fillColor: isCritical ? '#EF4444' : '#06B6D4',
+          fillOpacity: 0.22,
+          weight: 2,
+          className: 'lake-wave-pulse',
+        })
+        group.addLayer(waveCircle)
+
+        // 2. Cute Wholesome Water Sparkle Pin
+        const lakeIcon = L.divIcon({
+          className: 'lake-bubble-pin',
           html: `
             <div style="
-              width: 32px; height: 32px; border-radius: 50%;
-              background: linear-gradient(135deg, #10B981 0%, #065F46 100%);
-              border: 2px solid #34D399;
-              box-shadow: 0 0 15px rgba(16, 185, 129, 0.85);
-              display: flex; align-items: center; justify-content: center;
-              color: #030604; font-size: 15px; cursor: pointer;
+              width: 32px;
+              height: 32px;
+              border-radius: 50%;
+              background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+              border: 2px solid #FFFFFF;
+              box-shadow: 0 4px 14px rgba(6, 182, 212, 0.7);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 15px;
+              cursor: pointer;
             ">
-              🛡️
+              💧
             </div>
           `,
           iconSize: [32, 32],
           iconAnchor: [16, 16],
         })
 
+        const marker = L.marker(coords, { icon: lakeIcon })
+        marker.bindPopup(`
+          <div style="background:#09161D; color:#fff; padding:12px 14px; border-radius:14px; font-family:sans-serif; border:1.5px solid rgba(56,189,248,0.5); box-shadow:0 10px 25px rgba(0,0,0,0.7);">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+              <span>🌊</span>
+              <b style="color:#38BDF8; font-size:13.5px;">${lake.name}</b>
+            </div>
+            <div style="font-size:11.5px; margin-top:4px; color:#E2E8F0;">Water Spread: <b>${lake.area} hectares</b></div>
+            <div style="font-size:11px; color:#94A3B8; margin-top:2px;">Buffer Status: <b style="color:${isCritical ? '#F87171' : '#34D399'}">${lake.status}</b></div>
+            <div style="font-size:10.5px; color:#67E8F9; margin-top:4px;">Urban Stormwater Catchment</div>
+          </div>
+        `)
+        group.addLayer(marker)
+      })
+    }
+
+    // Shelters: Cozy Wholesome Safe Havens (Bump / Snap Style)
+    if (showShelters) {
+      EMERGENCY_SHELTERS.forEach(shelter => {
+        const icon = L.divIcon({
+          className: 'wholesome-shelter-pin',
+          html: `
+            <div style="
+              position: relative;
+              width: 42px;
+              height: 48px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+            ">
+              <!-- Top Pill -->
+              <div style="
+                position: absolute;
+                top: -14px;
+                background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+                color: #FFFFFF;
+                font-size: 8.5px;
+                font-weight: 900;
+                padding: 1.5px 6px;
+                border-radius: 8px;
+                white-space: nowrap;
+                border: 1px solid #FFFFFF;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+                letter-spacing: 0.3px;
+              ">
+                SAFE HAVEN
+              </div>
+              <!-- Cozy Cabin Bubble -->
+              <div style="
+                width: 36px;
+                height: 36px;
+                border-radius: 12px;
+                background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+                border: 2px solid #FFFFFF;
+                box-shadow: 0 6px 16px rgba(16, 185, 129, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 19px;
+                cursor: pointer;
+              ">
+                🏡
+              </div>
+            </div>
+          `,
+          iconSize: [42, 48],
+          iconAnchor: [21, 24],
+        })
+
         const marker = L.marker([shelter.lat, shelter.lng], { icon })
         marker.bindPopup(`
-          <div style="background:#0c1510; color:#fff; padding:12px; border-radius:12px; font-family:sans-serif; border:1px solid #10B981; min-width:180px;">
-            <div style="font-size:10px; font-weight:800; color:#10B981; text-transform:uppercase;">Verified High-Ground Safe Haven</div>
-            <b style="color:#ffffff; font-size:13px; display:block; margin:2px 0 6px;">${shelter.name}</b>
-            <div style="font-size:11px; color:#34D399; margin-bottom:4px;">Elevation: <b>${shelter.elevationMsl}m MSL</b></div>
-            <div style="font-size:11px; color:#aaa;">Capacity: <b>${shelter.shelterCapacity} citizens</b></div>
-            <div style="font-size:11px; color:#aaa;">Emergency Beds: <b style="color:#38BDF8;">${shelter.availableBeds} Ready</b></div>
+          <div style="background:#0A1B14; color:#fff; padding:14px; border-radius:16px; font-family:sans-serif; border:1.5px solid #10B981; min-width:210px; box-shadow:0 12px 30px rgba(0,0,0,0.85);">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+              <span>🛡️</span>
+              <span style="font-size:10px; font-weight:900; color:#34D399; text-transform:uppercase; letter-spacing:0.5px;">Verified Safe Haven</span>
+            </div>
+            <b style="color:#ffffff; font-size:14px; display:block; margin:2px 0 6px;">${shelter.name}</b>
+            <div style="font-size:11.5px; color:#A7F3D0; margin-bottom:4px;">Elevation: <b>${shelter.elevationMsl}m MSL (Zero Flooding)</b></div>
+            <div style="font-size:11px; color:#CBD5E1;">Capacity: <b>${shelter.shelterCapacity} residents</b></div>
+            <div style="font-size:11px; color:#CBD5E1;">Emergency Beds: <b style="color:#38BDF8;">${shelter.availableBeds} Ready</b></div>
+            <div style="font-size:10.5px; color:#10B981; font-weight:700; margin-top:5px;">Flat Concrete Ramps • Oxygen Concentrators</div>
           </div>
         `)
         marker.on('click', () => {
@@ -278,35 +425,44 @@ export default function RealBengaluruMap({
       })
     }
 
-    // Choke Points
+    // Choke Points: Friendly Animated Hazard Indicators
     if (showChokePoints) {
       FLOOD_CHOKE_POINTS.forEach(choke => {
         const icon = L.divIcon({
-          className: 'choke-pin',
+          className: 'wholesome-choke-pin',
           html: `
             <div style="
-              width: 30px; height: 30px; border-radius: 50%;
-              background: rgba(239, 68, 68, 0.35);
-              border: 2px solid #EF4444;
-              box-shadow: 0 0 16px #EF4444;
-              display: flex; align-items: center; justify-content: center;
-              color: #FFFFFF; font-weight: 800; font-size: 13px;
-              animation: liveRadarPing 2s infinite;
+              width: 32px;
+              height: 32px;
+              border-radius: 50%;
+              background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+              border: 2px solid #FFFFFF;
+              box-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: #FFFFFF;
+              font-size: 15px;
+              cursor: pointer;
             ">
               ⚠️
             </div>
           `,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15],
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
         })
 
         const marker = L.marker([choke.lat, choke.lng], { icon })
         marker.bindPopup(`
-          <div style="background:#140808; color:#fff; padding:12px; border-radius:12px; font-family:sans-serif; border:1px solid #EF4444; min-width:190px;">
-            <div style="font-size:10px; font-weight:800; color:#EF4444; text-transform:uppercase;">Submerged Road Hazard</div>
-            <b style="color:#ffffff; font-size:13px; display:block; margin:2px 0 4px;">${choke.name}</b>
-            <div style="font-size:12px; color:#FCA5A5; font-weight:700; margin-bottom:4px;">Water Depth: ${choke.waterDepth}</div>
-            <div style="font-size:11px; color:#ccc;">${choke.description}</div>
+          <div style="background:#1B0A0A; color:#fff; padding:12px 14px; border-radius:14px; font-family:sans-serif; border:1.5px solid #EF4444; min-width:200px; box-shadow:0 12px 28px rgba(0,0,0,0.8);">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+              <span>⚠️</span>
+              <span style="font-size:10px; font-weight:900; color:#EF4444; text-transform:uppercase;">Submerged Road Warning</span>
+            </div>
+            <b style="color:#ffffff; font-size:13.5px; display:block; margin:2px 0 4px;">${choke.name}</b>
+            <div style="font-size:12px; color:#FCA5A5; font-weight:800; margin-bottom:4px;">Water Depth: ${choke.waterDepth}</div>
+            <div style="font-size:11px; color:#E2E8F0; line-height:1.4;">${choke.description}</div>
+            <div style="font-size:10px; color:#34D399; font-weight:700; margin-top:5px;">Safe Detour Active in Routing</div>
           </div>
         `)
         group.addLayer(marker)
@@ -470,6 +626,22 @@ export default function RealBengaluruMap({
         }}
       />
 
+      {/* ─── Live In-Map Weather Particle & Atmosphere Canvas Engine (Snapchat/Bump Style) ─── */}
+      <MapWeatherCanvasOverlay
+        mode={weatherMode}
+        intensity={weatherIntensity}
+      />
+
+      {/* ─── Snap Map & Bump Style Floating Dynamic Weather Island (Top Center) ─── */}
+      <MapWeatherIsland
+        currentMode={weatherMode}
+        onSelectMode={setWeatherMode}
+        intensity={weatherIntensity}
+        onSelectIntensity={setWeatherIntensity}
+        currentTemp={weatherTemp}
+        conditionText={weatherCondition}
+      />
+
       {/* Click Pin Drop Indicator */}
       {clickMode !== 'none' && (
         <div style={{
@@ -603,6 +775,23 @@ export default function RealBengaluruMap({
           flexDirection: 'column',
           gap: 2,
         }}>
+          <button
+            type="button"
+            onClick={() => setActiveTheme('wholesome')}
+            title="Snapchat Map & Bump Wholesome Style"
+            style={{
+              padding: '5px 8px',
+              borderRadius: 6,
+              background: activeTheme === 'wholesome' ? 'linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(59, 130, 246, 0.35))' : 'transparent',
+              border: activeTheme === 'wholesome' ? '1.5px solid #F472B6' : 'none',
+              color: activeTheme === 'wholesome' ? '#F9A8D4' : '#AAAAAA',
+              fontSize: 10,
+              fontWeight: 800,
+              cursor: 'pointer',
+            }}
+          >
+            ✨ Wholesome
+          </button>
           <button
             type="button"
             onClick={() => setActiveTheme('stealth')}

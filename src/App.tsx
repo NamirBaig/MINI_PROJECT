@@ -182,7 +182,7 @@ function AppRoutes() {
         } />
         <Route path="/risk-map" element={
           <ProtectedLayout>
-            <AnimatedPage key="risk-map"><RiskMap /></AnimatedPage>
+            <AnimatedPage key="risk-map"><RiskMap weatherData={weather} /></AnimatedPage>
           </ProtectedLayout>
         } />
         <Route path="/climate" element={

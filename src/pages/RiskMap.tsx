@@ -12,6 +12,7 @@ import { useAuth } from '../hooks/useAuth'
 import { playClickSound, playSuccessSound, playAlertSound } from '../utils/audioFeedback'
 import RequirementMap from '../components/RequirementMap'
 import RealBengaluruMap, { type BasemapTheme } from '../components/RealBengaluruMap'
+import { useWeather, type WeatherData } from '../hooks/useWeather'
 import {
   BENGALURU_HUBS,
   EMERGENCY_SHELTERS,
@@ -21,7 +22,13 @@ import {
 } from '../services/safeRoutingService'
 import { getDeviceLiveLocation, type LiveLocationResult } from '../utils/geolocation'
 
-export default function RiskMap() {
+interface RiskMapProps {
+  weatherData?: WeatherData
+}
+
+export default function RiskMap({ weatherData }: RiskMapProps = {}) {
+  const fallbackWeather = useWeather()
+  const weather = weatherData || fallbackWeather
   const { currentRole } = useAuth()
   const isAuthority = currentRole !== 'citizen'
   const toast = useToast()
@@ -727,6 +734,9 @@ export default function RiskMap() {
           {/* ─── RIGHT COLUMN: Interactive Real Black-Theme Map ─── */}
           <div style={{ position: 'relative', width: '100%', height: 'calc(100vh - 170px)', minHeight: '520px' }}>
             <RealBengaluruMap
+              initialTheme="wholesome"
+              weatherCondition={weather.condition}
+              weatherTemp={weather.currentTemp}
               routeResult={routeResult}
               userLiveCoords={customGpsCoords}
               onSelectShelter={id => {
