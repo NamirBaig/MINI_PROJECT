@@ -11,6 +11,7 @@ import { BENGALURU_LAKES } from '../data/bengaluru'
 import { Navigation, Crosshair, Layers, Compass, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 import MapWeatherCanvasOverlay, { type WeatherOverlayMode, type WeatherIntensity } from './MapWeatherCanvasOverlay'
 import MapWeatherIsland from './MapWeatherIsland'
+import InAppNavigationHUD from './InAppNavigationHUD'
 
 export type BasemapTheme = 'wholesome'
 
@@ -21,10 +22,16 @@ interface RealBengaluruMapProps {
   onMapClick?: (coords: { lat: number; lng: number }) => void
   focusCoords?: { lat: number; lng: number; zoom?: number } | null
   height?: string
-  clickMode?: 'source' | 'destination' | 'none'
+  clickMode?: 'source' | 'destination' | 'stop' | 'none'
   initialTheme?: BasemapTheme
   weatherCondition?: string
   weatherTemp?: number
+  // Navigation & Multi-Route Props
+  isNavigating?: boolean
+  currentNavStep?: number
+  onExitNavigation?: () => void
+  onChangeNavStep?: (step: number) => void
+  activeRouteType?: 'safe' | 'normal'
 }
 
 export default function RealBengaluruMap({
@@ -37,6 +44,11 @@ export default function RealBengaluruMap({
   clickMode = 'none',
   weatherCondition = 'Light Rain',
   weatherTemp = 24,
+  isNavigating = false,
+  currentNavStep = 0,
+  onExitNavigation,
+  onChangeNavStep,
+  activeRouteType = 'safe',
 }: RealBengaluruMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapInstanceRef = useRef<L.Map | null>(null)
@@ -434,7 +446,7 @@ export default function RealBengaluruMap({
     }
   }, [showLakes, showShelters, showChokePoints, onSelectShelter])
 
-  // 5. Routes Rendering (Google Maps Double-Casing Style + Live Street Curves)
+  // 5. Routes Rendering (Google Maps Double-Casing Style + Multi-Stop + Live Navigation Tracking)
   useEffect(() => {
     const map = mapInstanceRef.current
     const group = routeLayerGroupRef.current
@@ -445,50 +457,48 @@ export default function RealBengaluruMap({
 
     let isSubscribed = true
 
-    // Fetch turn-by-turn road geometry from OSRM for authentic Google Maps street curves
-    const detourPoint = (routeResult.hasFloodHazard && routeResult.safePath.length > 2)
-      ? routeResult.safePath[Math.floor(routeResult.safePath.length / 2)]
-      : undefined
+    // Build complete waypoint sequence for live street curves
+    const waypoints: { lat: number; lng: number }[] = [
+      { lat: routeResult.source.lat, lng: routeResult.source.lng },
+      ...routeResult.stops.map(s => ({ lat: s.lat, lng: s.lng })),
+      { lat: routeResult.destination.lat, lng: routeResult.destination.lng },
+    ]
 
-    fetchLiveRoadRoute(
-      routeResult.source.lat,
-      routeResult.source.lng,
-      routeResult.destination.lat,
-      routeResult.destination.lng,
-      detourPoint ? detourPoint[0] : undefined,
-      detourPoint ? detourPoint[1] : undefined
-    ).then(res => {
+    fetchLiveRoadRoute(waypoints).then(res => {
       if (isSubscribed && res?.coordinates && res.coordinates.length > 0) {
         setLiveRoadCoords(res.coordinates)
       }
     })
 
-    const effectivePath = (liveRoadCoords && liveRoadCoords.length > 1)
+    const isSafe = activeRouteType === 'safe'
+    const primaryRawPath = isSafe ? routeResult.safePath : routeResult.normalPath
+    // Always render high-density road-following curves (either from live OSRM or built-in arterial corridor network)
+    const effectivePrimaryPath = (liveRoadCoords && liveRoadCoords.length > 5)
       ? liveRoadCoords
-      : routeResult.safePath
+      : primaryRawPath
 
-    // A. Alternative Inactive Routes (Google Maps Gray Polylines)
-    if (routeResult.alternatives && routeResult.alternatives.length > 1) {
-      routeResult.alternatives.forEach(alt => {
-        if (alt.id !== routeResult.selectedAlternativeId && alt.path.length > 1) {
-          const altCasing = L.polyline(alt.path, {
-            color: '#5F6368',
-            weight: 7,
-            opacity: 0.65,
-            lineCap: 'round',
-            lineJoin: 'round',
-          })
-          const altCore = L.polyline(alt.path, {
-            color: '#BDC1C6',
-            weight: 4.5,
-            opacity: 0.9,
-            lineCap: 'round',
-            lineJoin: 'round',
-          })
-          group.addLayer(altCasing)
-          group.addLayer(altCore)
-        }
+    // A. Comparison Secondary Route (Subtle Dashed Line)
+    const secondaryPath = isSafe ? routeResult.normalPath : routeResult.safePath
+    if (secondaryPath && secondaryPath.length > 1) {
+      const secLine = L.polyline(secondaryPath, {
+        color: isSafe ? '#94A3B8' : '#059669',
+        weight: 4,
+        dashArray: '5, 8',
+        opacity: 0.65,
+        lineCap: 'round',
+        lineJoin: 'round',
       })
+      secLine.bindPopup(`
+        <div style="background:#0F172A; color:#fff; padding:10px 14px; border-radius:12px; font-family:sans-serif; border:1px solid #64748B;">
+          <b style="color:${isSafe ? '#CBD5E1' : '#34D399'}; font-size:12px;">
+            ${isSafe ? '🚗 Direct Normal Route' : '🛡️ Flood-Safe Detour'}
+          </b>
+          <div style="font-size:11px; color:#94A3B8; margin-top:2px;">
+            ${isSafe ? `${routeResult.normalDistanceKm} km · ~${routeResult.normalEstMinutes} mins` : `${routeResult.safeDistanceKm} km · ~${routeResult.safeEstMinutes} mins`}
+          </div>
+        </div>
+      `)
+      group.addLayer(secLine)
     }
 
     // B. Blocked / Flood Hazard Corridor (Google Red Traffic Style)
@@ -520,45 +530,54 @@ export default function RealBengaluruMap({
       group.addLayer(hazLine)
     }
 
-    // C. Google Maps Primary Route (Signature Double Casing: Dark Blue Outline + Vibrant Royal Blue Core)
-    const gmapsCasing = L.polyline(effectivePath, {
-      color: '#1A56DB',
+    // C. Primary Active Route (Signature Google Maps Double Casing)
+    const primaryColor = isSafe ? '#4285F4' : '#F59E0B'
+    const primaryCasingColor = isSafe ? '#1A56DB' : '#B45309'
+
+    const gmapsCasing = L.polyline(effectivePrimaryPath, {
+      color: primaryCasingColor,
       weight: 9,
       opacity: 0.95,
       lineCap: 'round',
       lineJoin: 'round',
     })
 
-    const gmapsCore = L.polyline(effectivePath, {
-      color: '#4285F4',
+    const gmapsCore = L.polyline(effectivePrimaryPath, {
+      color: primaryColor,
       weight: 6,
       opacity: 1.0,
       lineCap: 'round',
       lineJoin: 'round',
     })
 
-    // Inner subtle white dashed directional pulse
-    const gmapsDash = L.polyline(effectivePath, {
+    const gmapsDash = L.polyline(effectivePrimaryPath, {
       color: '#FFFFFF',
       weight: 2,
       dashArray: '6, 16',
-      opacity: 0.75,
+      opacity: 0.8,
       lineCap: 'round',
       lineJoin: 'round',
     })
 
+    const activeDistKm = isSafe ? routeResult.safeDistanceKm : routeResult.normalDistanceKm
+    const activeEstMins = isSafe ? routeResult.safeEstMinutes : routeResult.normalEstMinutes
+
     gmapsCore.bindPopup(`
-      <div style="background:#0F172A; color:#fff; padding:12px 16px; border-radius:14px; border:1.5px solid #4285F4; font-family:sans-serif; box-shadow:0 10px 28px rgba(0,0,0,0.8);">
+      <div style="background:#0F172A; color:#fff; padding:12px 16px; border-radius:14px; border:1.5px solid ${primaryColor}; font-family:sans-serif; box-shadow:0 10px 28px rgba(0,0,0,0.8);">
         <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#4285F4;"></span>
-          <b style="color:#60A5FA; font-size:13px;">Google Maps Navigation Safe Route</b>
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${primaryColor};"></span>
+          <b style="color:${isSafe ? '#60A5FA' : '#FDE047'}; font-size:13px;">
+            ${isSafe ? '🛡️ Safe Detour Route' : '🚗 Direct Normal Route'}
+          </b>
         </div>
         <div style="font-size:12px; color:#E2E8F0; margin-top:4px;">
-          Distance: <b>${routeResult.safeDistanceKm} km</b> · Est. Time: <b style="color:#34D399;">${routeResult.safeEstMinutes} mins</b>
+          Distance: <b>${activeDistKm} km</b> · Est. Time: <b style="color:#34D399;">${activeEstMins} mins</b>
         </div>
-        <div style="font-size:11px; color:#94A3B8; margin-top:2px;">
-          High-ground corridor · Zero flood choke points
-        </div>
+        ${routeResult.stops.length > 0 ? `
+          <div style="font-size:11px; color:#FBBF24; margin-top:2px;">
+            Includes ${routeResult.stops.length} intermediate stop(s)
+          </div>
+        ` : ''}
       </div>
     `)
 
@@ -567,9 +586,9 @@ export default function RealBengaluruMap({
     group.addLayer(gmapsDash)
 
     // D. Google Maps Floating ETA Duration Badge on Route Midpoint
-    if (effectivePath.length > 0) {
-      const midIdx = Math.floor(effectivePath.length / 2)
-      const midCoord = effectivePath[midIdx] || effectivePath[0]
+    if (effectivePrimaryPath.length > 0) {
+      const midIdx = Math.floor(effectivePrimaryPath.length / 2)
+      const midCoord = effectivePrimaryPath[midIdx] || effectivePrimaryPath[0]
 
       const etaIcon = L.divIcon({
         className: 'gmaps-eta-pill-marker',
@@ -590,17 +609,17 @@ export default function RealBengaluruMap({
             cursor: pointer;
             transform: translate(-50%, -50%);
           ">
-            <span style="color: #188038; font-weight: 800; font-size: 13px;">${routeResult.safeEstMinutes} min</span>
-            <span style="color: #5F6368; font-size: 11.5px; font-weight: 600;">(${routeResult.safeDistanceKm} km)</span>
+            <span style="color: ${isSafe ? '#188038' : '#B45309'}; font-weight: 800; font-size: 13px;">${activeEstMins} min</span>
+            <span style="color: #5F6368; font-size: 11.5px; font-weight: 600;">(${activeDistKm} km)</span>
             <span style="
-              background: #E6F4EA;
-              color: #137333;
+              background: ${isSafe ? '#E6F4EA' : '#FEF3C7'};
+              color: ${isSafe ? '#137333' : '#92400E'};
               font-size: 10px;
               font-weight: 800;
               padding: 2px 7px;
               border-radius: 12px;
               letter-spacing: 0.3px;
-            ">Fastest</span>
+            ">${isSafe ? 'Flood-Free' : 'Direct'}</span>
           </div>
         `,
         iconSize: [0, 0],
@@ -644,8 +663,57 @@ export default function RealBengaluruMap({
       `,
       iconSize: [0, 0],
     })
+    group.addLayer(L.marker([routeResult.source.lat, routeResult.source.lng], { icon: sourceIcon, zIndexOffset: 900 }))
 
-    // F. Destination Pin (Google Maps Signature Red Teardrop Marker)
+    // F. Intermediate Stops Pins (Google Yellow Waypoint Markers)
+    if (routeResult.stops && routeResult.stops.length > 0) {
+      routeResult.stops.forEach((stop, idx) => {
+        const stopIcon = L.divIcon({
+          className: 'gmaps-stop-pin',
+          html: `
+            <div style="display:flex; flex-direction:column; align-items:center; transform: translate(-50%, -100%);">
+              <div style="
+                background: #FFFFFF;
+                color: #B45309;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-weight: 800;
+                font-size: 11px;
+                padding: 3px 8px;
+                border-radius: 12px;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+                border: 1.5px solid #F59E0B;
+                white-space: nowrap;
+                margin-bottom: 3px;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+              ">
+                <span style="width:7px; height:7px; border-radius:50%; background:#F59E0B;"></span>
+                Stop ${idx + 1}: ${stop.name}
+              </div>
+              <div style="
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: #F59E0B;
+                border: 3px solid #FFFFFF;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #FFFFFF;
+                font-size: 9px;
+                font-weight: 900;
+              ">${idx + 1}</div>
+            </div>
+          `,
+          iconSize: [0, 0],
+        })
+        group.addLayer(L.marker([stop.lat, stop.lng], { icon: stopIcon, zIndexOffset: 920 }))
+      })
+    }
+
+    // G. Destination Pin (Google Maps Signature Red Teardrop Marker)
     const destIcon = L.divIcon({
       className: 'gmaps-dest-pin',
       html: `
@@ -678,24 +746,65 @@ export default function RealBengaluruMap({
       `,
       iconSize: [0, 0],
     })
-
-    group.addLayer(L.marker([routeResult.source.lat, routeResult.source.lng], { icon: sourceIcon, zIndexOffset: 900 }))
     group.addLayer(L.marker([routeResult.destination.lat, routeResult.destination.lng], { icon: destIcon, zIndexOffset: 900 }))
 
-    // Smoothly fit bounds
-    try {
-      const bounds = gmapsCasing.getBounds()
-      if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [60, 60], maxZoom: 15 })
+    // H. In-App Navigation Active Vehicle / Maneuver Beacon
+    if (isNavigating && routeResult.instructions && routeResult.instructions.length > 0) {
+      const activeStep = routeResult.instructions[currentNavStep] || routeResult.instructions[0]
+      const stepLat = activeStep.lat || routeResult.source.lat
+      const stepLng = activeStep.lng || routeResult.source.lng
+
+      const navVehicleIcon = L.divIcon({
+        className: 'gmaps-nav-vehicle-beacon',
+        html: `
+          <div style="position:relative; width:44px; height:44px; display:flex; align-items:center; justify-content:center;">
+            <div style="
+              position: absolute;
+              width: 44px;
+              height: 44px;
+              border-radius: 50%;
+              background: rgba(66, 133, 244, 0.4);
+              animation: liveRadarPing 1.8s infinite;
+            "></div>
+            <div style="
+              width: 32px;
+              height: 32px;
+              border-radius: 50%;
+              background: linear-gradient(135deg, #4285F4 0%, #1A73E8 100%);
+              border: 3px solid #FFFFFF;
+              box-shadow: 0 4px 14px rgba(26, 115, 232, 0.75);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 16px;
+            ">
+              🚗
+            </div>
+          </div>
+        `,
+        iconSize: [44, 44],
+        iconAnchor: [22, 22],
+      })
+      group.addLayer(L.marker([stepLat, stepLng], { icon: navVehicleIcon, zIndexOffset: 1100 }))
+
+      // Smooth camera follow to active maneuver step during navigation
+      map.flyTo([stepLat, stepLng], Math.max(map.getZoom(), 15), { duration: 0.8 })
+    } else {
+      // Smoothly fit bounds when not in navigation follow mode
+      try {
+        const bounds = gmapsCasing.getBounds()
+        if (bounds.isValid()) {
+          map.fitBounds(bounds, { padding: [60, 60], maxZoom: 15 })
+        }
+      } catch {
+        // Fallback
       }
-    } catch {
-      // Fallback
     }
 
     return () => {
       isSubscribed = false
     }
-  }, [routeResult, liveRoadCoords])
+  }, [routeResult, liveRoadCoords, activeRouteType, isNavigating, currentNavStep])
 
   // 6. Camera Pan/Fly to Focus
   useEffect(() => {
@@ -783,13 +892,13 @@ export default function RealBengaluruMap({
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 800,
-          background: 'rgba(16, 185, 129, 0.95)',
-          color: '#030604',
-          padding: '8px 16px',
+          background: clickMode === 'stop' ? 'rgba(234, 179, 8, 0.95)' : clickMode === 'destination' ? 'rgba(239, 68, 68, 0.95)' : 'rgba(16, 185, 129, 0.95)',
+          color: clickMode === 'stop' ? '#713F12' : '#030604',
+          padding: '8px 18px',
           borderRadius: 30,
           fontSize: 12,
           fontWeight: 800,
-          boxShadow: '0 8px 24px rgba(16, 185, 129, 0.6)',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
           display: 'flex',
           alignItems: 'center',
           gap: 6,
@@ -996,6 +1105,21 @@ export default function RealBengaluruMap({
           </button>
         </div>
       </div>
+
+      {/* ─── IN-APP TURN-BY-TURN NAVIGATION HUD OVERLAY ─── */}
+      {isNavigating && routeResult && (
+        <InAppNavigationHUD
+          instructions={routeResult.instructions}
+          currentStepIndex={currentNavStep || 0}
+          onChangeStep={step => onChangeNavStep && onChangeNavStep(step)}
+          onExit={() => onExitNavigation && onExitNavigation()}
+          etaMinutes={activeRouteType === 'normal' ? routeResult.normalEstMinutes : routeResult.safeEstMinutes}
+          distanceKm={activeRouteType === 'normal' ? routeResult.normalDistanceKm : routeResult.safeDistanceKm}
+          destinationName={routeResult.destination.name}
+          isSafeRoute={activeRouteType === 'safe'}
+          hazardNotice={routeResult.hasFloodHazard ? `${routeResult.blockedHazardName} (${routeResult.hazardWaterDepth} flood)` : undefined}
+        />
+      )}
     </div>
   )
 }

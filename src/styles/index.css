@@ -566,7 +566,7 @@ label {
 /* ─── RiskMap Split-Screen & Mobile Responsiveness ───── */
 .riskmap-split-container {
   display: grid;
-  grid-template-columns: minmax(340px, 420px) 1fr;
+  grid-template-columns: minmax(380px, 440px) 1fr;
   gap: 16px;
   align-items: stretch;
 }
@@ -575,19 +575,72 @@ label {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: calc(100vh - 170px);
+  max-height: calc(100vh - 160px);
   overflow-y: auto;
-  padding-right: 4px;
+  overflow-x: hidden;
+  padding-right: 6px;
+}
+
+/* Custom Sleek Scrollbar for Route Planner Sidebar */
+.riskmap-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.riskmap-sidebar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+}
+.riskmap-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.4);
+  border-radius: 4px;
+}
+.riskmap-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.8);
+}
+
+.route-planner-card {
+  position: relative;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, rgba(9, 14, 11, 0.98) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  overflow: visible !important;
+}
+
+.riskmap-map-wrapper {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 170px);
+  min-height: 520px;
+}
+
+.riskmap-mobile-switcher {
+  display: none;
 }
 
 @media (max-width: 960px) {
+  .riskmap-mobile-switcher {
+    display: grid !important;
+  }
   .riskmap-split-container {
-    grid-template-columns: 1fr !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
   }
   .riskmap-sidebar {
     max-height: none !important;
     overflow-y: visible !important;
-    order: 2;
+    padding-right: 0 !important;
+  }
+  .riskmap-map-wrapper {
+    height: 65vh !important;
+    min-height: 440px !important;
+  }
+  /* Tab toggling on mobile */
+  .riskmap-split-container.mobile-view-planner .riskmap-map-wrapper {
+    display: none !important;
+  }
+  .riskmap-split-container.mobile-view-map .riskmap-sidebar {
+    display: none !important;
   }
 }
 
