@@ -575,10 +575,12 @@ label {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: calc(100vh - 160px);
+  max-height: calc(100vh - 150px);
   overflow-y: auto;
   overflow-x: hidden;
   padding-right: 6px;
+  padding-bottom: 90px;
+  scroll-behavior: smooth;
 }
 
 /* Custom Sleek Scrollbar for Route Planner Sidebar */

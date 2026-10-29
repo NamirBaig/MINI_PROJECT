@@ -1037,7 +1037,7 @@ export default function RealBengaluruMap({
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <span style={{ width: 14, height: 5, borderRadius: 2, background: '#4285F4', boxShadow: '0 0 8px #4285F4' }} />
-            <span style={{ fontSize: 11, color: '#93C5FD' }}>Google Route</span>
+            <span style={{ fontSize: 11, color: '#93C5FD' }}>Safe Arterial Route</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>

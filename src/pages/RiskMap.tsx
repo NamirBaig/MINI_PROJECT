@@ -1047,128 +1047,85 @@ export default function RiskMap({ weatherData }: RiskMapProps = {}) {
                     </div>
                   </div>
                 )}
-              </div>
 
-              {/* ─── PRIMARY IN-APP TURN-BY-TURN NAVIGATION BUTTON ─── */}
-              <button
-                type="button"
-                onClick={handleStartNavigation}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 10,
-                  padding: '15px 20px',
-                  borderRadius: 14,
-                  background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-                  color: '#030604',
-                  fontWeight: 900,
-                  fontSize: 14.5,
-                  border: 'none',
-                  cursor: 'pointer',
-                  boxShadow: '0 6px 24px rgba(16, 185, 129, 0.55)',
-                  letterSpacing: 0.3,
-                  width: '100%',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <Play size={18} fill="#030604" /> ▶️ Start Turn-by-Turn Navigation (In-App)
-              </button>
-
-              {/* Secondary Google Maps Link for external drivers */}
-              <div style={{ textAlign: 'center' }}>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&origin=${routeResult.source.lat},${routeResult.source.lng}&destination=${routeResult.destination.lat},${routeResult.destination.lng}&travelmode=driving`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                {/* ─── PRIMARY IN-APP TURN-BY-TURN NAVIGATION BUTTON ─── */}
+                <button
+                  type="button"
+                  onClick={handleStartNavigation}
                   style={{
-                    fontSize: 11,
-                    color: '#60A5FA',
-                    textDecoration: 'none',
-                    display: 'inline-flex',
+                    display: 'flex',
                     alignItems: 'center',
-                    gap: 4,
+                    justifyContent: 'center',
+                    gap: 10,
+                    marginTop: 14,
+                    padding: '14px 20px',
+                    borderRadius: 14,
+                    background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                    color: '#030604',
+                    fontWeight: 900,
+                    fontSize: 14,
+                    border: 'none',
+                    cursor: 'pointer',
+                    boxShadow: '0 6px 24px rgba(16, 185, 129, 0.55)',
+                    letterSpacing: 0.3,
+                    width: '100%',
+                    transition: 'all 0.2s',
                   }}
                 >
-                  <Navigation size={12} /> Or launch in Google Maps mobile app
-                </a>
+                  <Play size={18} fill="#030604" /> ▶️ Start Turn-by-Turn Navigation (In-App)
+                </button>
               </div>
 
-              {/* ─── ALTERNATIVE SAFE ROUTES SELECTOR ─── */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--tx-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  Available Safe Route Options:
-                </span>
+              {/* ─── TURN-BY-TURN INSTRUCTIONS ACCORDION (Directly below Planner) ─── */}
+              <div className="bento-card" style={{
+                padding: '14px 16px',
+                background: 'rgba(10, 20, 15, 0.92)',
+                border: '1px solid rgba(16, 185, 129, 0.35)',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+              }}>
+                <div
+                  onClick={() => setShowInstructions(!showInstructions)}
+                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+                >
+                  <span style={{ fontSize: 12, fontWeight: 900, color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <Compass size={16} color="#10B981" /> Turn-by-Turn Guidance ({routeResult.instructions.length} steps)
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ fontSize: 10.5, color: '#34D399', fontWeight: 700 }}>
+                      {showInstructions ? 'Hide Steps' : 'View Steps'}
+                    </span>
+                    {showInstructions ? <ChevronUp size={16} color="#34D399" /> : <ChevronDown size={16} color="#34D399" />}
+                  </div>
+                </div>
 
-                {routeResult.alternatives.map((alt, idx) => {
-                  const isSelected = alt.id === selectedAltId
-                  return (
-                    <motion.div
-                      key={alt.id}
-                      whileHover={{ scale: 1.01 }}
-                      whileTap={{ scale: 0.99 }}
-                      onClick={() => {
-                        playClickSound()
-                        updateRoute(sourceHubId, destHubId, alt.id, undefined, undefined, stops, activeRouteType)
-                      }}
-                      style={{
-                        padding: '12px 14px',
-                        borderRadius: 12,
-                        background: isSelected ? 'rgba(16, 185, 129, 0.16)' : 'rgba(255, 255, 255, 0.03)',
-                        border: isSelected ? '1.5px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-                        cursor: 'pointer',
-                        boxShadow: isSelected ? '0 0 16px rgba(16, 185, 129, 0.25)' : 'none',
-                        transition: 'all 0.15s',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{
-                            width: 18,
-                            height: 18,
-                            borderRadius: '50%',
-                            background: isSelected ? '#10B981' : 'rgba(255,255,255,0.1)',
-                            color: isSelected ? '#030604' : '#fff',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: 10,
-                            fontWeight: 900,
-                          }}>
-                            {idx + 1}
-                          </span>
-                          <b style={{ color: isSelected ? '#34D399' : '#FFFFFF', fontSize: 12.5 }}>
-                            {alt.title}
-                          </b>
-                        </div>
-                        <span style={{
-                          fontSize: 9.5,
-                          fontWeight: 800,
-                          padding: '2px 6px',
-                          borderRadius: 4,
-                          background: `${alt.badgeColor}25`,
-                          color: alt.badgeColor,
-                          border: `1px solid ${alt.badgeColor}50`,
-                        }}>
-                          {alt.badge}
-                        </span>
+                {showInstructions && (
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                    marginTop: 12,
+                    maxHeight: '260px',
+                    overflowY: 'auto',
+                    paddingRight: 4,
+                  }}>
+                    {routeResult.instructions.map(inst => (
+                      <div
+                        key={inst.step}
+                        style={{
+                          padding: '8px 11px',
+                          borderRadius: 8,
+                          background: inst.isSafetyWarning ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255, 255, 255, 0.04)',
+                          border: inst.isSafetyWarning ? '1px solid rgba(239, 68, 68, 0.45)' : '1px solid rgba(255, 255, 255, 0.07)',
+                          fontSize: 11.5,
+                          color: inst.isSafetyWarning ? '#FCA5A5' : 'rgba(255, 255, 255, 0.92)',
+                        }}
+                      >
+                        <b style={{ color: inst.isSafetyWarning ? '#EF4444' : '#34D399', marginRight: 5 }}>Step {inst.step}:</b>
+                        {inst.text} <span style={{ color: 'var(--tx-muted)', marginLeft: 4 }}>({inst.distance})</span>
                       </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, fontSize: 11.5 }}>
-                        <div style={{ color: '#FFFFFF', fontWeight: 800 }}>
-                          {alt.distanceKm} km · <span style={{ color: '#34D399' }}>~{alt.estMinutes} mins</span>
-                        </div>
-                        <div style={{ color: 'var(--tx-muted)', fontSize: 10.5 }}>
-                          Safety Score: <b style={{ color: '#10B981' }}>{alt.floodSafetyScore}%</b>
-                        </div>
-                      </div>
-
-                      <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.65)', marginTop: 4 }}>
-                        {alt.description}
-                      </div>
-                    </motion.div>
-                  )
-                })}
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* ─── NEAREST HIGH-GROUND SAFE SHELTER CARD ─── */}
@@ -1203,40 +1160,6 @@ export default function RiskMap({ weatherData }: RiskMapProps = {}) {
                 >
                   <Navigation size={12} /> Navigate to this Safe Haven
                 </button>
-              </div>
-
-              {/* ─── TURN-BY-TURN INSTRUCTIONS ACCORDION ─── */}
-              <div className="bento-card" style={{ padding: '12px 16px' }}>
-                <div
-                  onClick={() => setShowInstructions(!showInstructions)}
-                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
-                >
-                  <span style={{ fontSize: 11.5, fontWeight: 800, color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Compass size={14} color="#10B981" /> Turn-by-Turn Guidance ({routeResult.instructions.length} steps)
-                  </span>
-                  {showInstructions ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                </div>
-
-                {showInstructions && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
-                    {routeResult.instructions.map(inst => (
-                      <div
-                        key={inst.step}
-                        style={{
-                          padding: '6px 10px',
-                          borderRadius: 6,
-                          background: inst.isSafetyWarning ? 'rgba(239, 68, 68, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                          border: inst.isSafetyWarning ? '1px solid rgba(239, 68, 68, 0.35)' : '1px solid rgba(255, 255, 255, 0.05)',
-                          fontSize: 11,
-                          color: inst.isSafetyWarning ? '#FCA5A5' : 'rgba(255, 255, 255, 0.85)',
-                        }}
-                      >
-                        <b style={{ color: inst.isSafetyWarning ? '#EF4444' : '#34D399', marginRight: 5 }}>Step {inst.step}:</b>
-                        {inst.text} <span style={{ color: 'var(--tx-muted)', marginLeft: 4 }}>({inst.distance})</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
 
