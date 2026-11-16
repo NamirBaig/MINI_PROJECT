@@ -1,3 +1,4 @@
+import React, { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { AuthProvider, useAuth } from './hooks/useAuth'
@@ -7,17 +8,19 @@ import Navbar from './components/Navbar'
 import MobileDock from './components/MobileDock'
 import MobileHeader from './components/MobileHeader'
 import ExecutiveTopBar from './components/ExecutiveTopBar'
-import Landing from './pages/Landing'
-import Dashboard from './pages/Dashboard'
-import RiskMap from './pages/RiskMap'
-import Climate from './pages/Climate'
-import Preparedness from './pages/Preparedness'
-import Resources from './pages/Resources'
-import YelahankaHub from './pages/YelahankaHub'
-import Auth from './pages/Auth'
 import FloatingReliefWidget from './components/FloatingReliefWidget'
 import { initSupabaseRequestsSync } from './services/requestService'
 import { initSupabaseReliefSync } from './services/incidentAndReliefService'
+
+// High-Performance Route-Level Code Splitting via React.lazy
+const Landing = lazy(() => import('./pages/Landing'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const RiskMap = lazy(() => import('./pages/RiskMap'))
+const Climate = lazy(() => import('./pages/Climate'))
+const Preparedness = lazy(() => import('./pages/Preparedness'))
+const Resources = lazy(() => import('./pages/Resources'))
+const YelahankaHub = lazy(() => import('./pages/YelahankaHub'))
+const Auth = lazy(() => import('./pages/Auth'))
 
 // One-time automatic clean-slate purge: resets all user accounts, records, and monotonic counters for a fresh start
 if (typeof window !== 'undefined') {
@@ -145,67 +148,69 @@ function AppRoutes() {
   if (loading) return <LoadingScreen />
 
   return (
-    <AnimatePresence mode="wait">
-      <Routes>
-        {/* Public landing */}
-        <Route
-          path="/"
-          element={
-            <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
-              <Landing weatherData={weather} />
-            </motion.div>
-          }
-        />
-
-        {/* Auth page */}
-        <Route
-          path="/auth"
-          element={
-            user ? <Navigate to="/dashboard" replace /> : (
+    <Suspense fallback={<LoadingScreen />}>
+      <AnimatePresence mode="wait">
+        <Routes>
+          {/* Public landing */}
+          <Route
+            path="/"
+            element={
               <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
-                <Auth />
+                <Landing weatherData={weather} />
               </motion.div>
-            )
-          }
-        />
+            }
+          />
 
-        {/* Protected routes */}
-        <Route path="/dashboard" element={
-          <ProtectedLayout>
-            <AnimatedPage key="dashboard"><Dashboard weatherData={weather} /></AnimatedPage>
-          </ProtectedLayout>
-        } />
-        <Route path="/yelahanka" element={
-          <ProtectedLayout>
-            <AnimatedPage key="yelahanka"><YelahankaHub /></AnimatedPage>
-          </ProtectedLayout>
-        } />
-        <Route path="/risk-map" element={
-          <ProtectedLayout>
-            <AnimatedPage key="risk-map"><RiskMap weatherData={weather} /></AnimatedPage>
-          </ProtectedLayout>
-        } />
-        <Route path="/climate" element={
-          <ProtectedLayout>
-            <AnimatedPage key="climate"><Climate /></AnimatedPage>
-          </ProtectedLayout>
-        } />
-        <Route path="/preparedness" element={
-          <ProtectedLayout>
-            <AnimatedPage key="preparedness"><Preparedness weatherData={weather} /></AnimatedPage>
-          </ProtectedLayout>
-        } />
-        <Route path="/resources" element={
-          <ProtectedLayout>
-            <AnimatedPage key="resources"><Resources /></AnimatedPage>
-          </ProtectedLayout>
-        } />
+          {/* Auth page */}
+          <Route
+            path="/auth"
+            element={
+              user ? <Navigate to="/dashboard" replace /> : (
+                <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
+                  <Auth />
+                </motion.div>
+              )
+            }
+          />
 
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <FloatingReliefWidget />
-    </AnimatePresence>
+          {/* Protected routes */}
+          <Route path="/dashboard" element={
+            <ProtectedLayout>
+              <AnimatedPage key="dashboard"><Dashboard weatherData={weather} /></AnimatedPage>
+            </ProtectedLayout>
+          } />
+          <Route path="/yelahanka" element={
+            <ProtectedLayout>
+              <AnimatedPage key="yelahanka"><YelahankaHub /></AnimatedPage>
+            </ProtectedLayout>
+          } />
+          <Route path="/risk-map" element={
+            <ProtectedLayout>
+              <AnimatedPage key="risk-map"><RiskMap weatherData={weather} /></AnimatedPage>
+            </ProtectedLayout>
+          } />
+          <Route path="/climate" element={
+            <ProtectedLayout>
+              <AnimatedPage key="climate"><Climate /></AnimatedPage>
+            </ProtectedLayout>
+          } />
+          <Route path="/preparedness" element={
+            <ProtectedLayout>
+              <AnimatedPage key="preparedness"><Preparedness weatherData={weather} /></AnimatedPage>
+            </ProtectedLayout>
+          } />
+          <Route path="/resources" element={
+            <ProtectedLayout>
+              <AnimatedPage key="resources"><Resources /></AnimatedPage>
+            </ProtectedLayout>
+          } />
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <FloatingReliefWidget />
+      </AnimatePresence>
+    </Suspense>
   )
 }
 

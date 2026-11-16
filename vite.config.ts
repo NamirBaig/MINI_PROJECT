@@ -15,6 +15,8 @@ export default defineConfig({
           vendor: ['react', 'react-dom', 'react-router-dom'],
           motion: ['framer-motion'],
           supabase: ['@supabase/supabase-js'],
+          leaflet: ['leaflet'],
+          icons: ['lucide-react'],
         },
       },
     },

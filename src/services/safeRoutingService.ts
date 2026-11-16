@@ -455,6 +455,12 @@ export function buildBengaluruRoadPath(
 
   return cleanPath
 }
+// Defensive Geographical Sanitizer (Greater Bengaluru bounds check)
+export function sanitizeBengaluruCoords(lat: number, lng: number): { lat: number; lng: number } {
+  const safeLat = typeof lat === 'number' && !isNaN(lat) ? Math.min(Math.max(lat, 12.6), 13.5) : 13.0827
+  const safeLng = typeof lng === 'number' && !isNaN(lng) ? Math.min(Math.max(lng, 77.3), 78.0) : 77.5877
+  return { lat: safeLat, lng: safeLng }
+}
 
 /**
  * Calculates flood-aware route between Source, optional Stops, and Destination with Normal vs Safe Paths
@@ -511,11 +517,17 @@ export function calculateSafeRoute(
       BENGALURU_HUBS[6] // Default Airport KIA
   }
 
-  // Sequence of points: Source -> Stop 1 -> Stop 2 -> Destination
+  // Sequence of points: Source -> Stop 1 -> Stop 2 -> Destination (Defensively bounds-checked)
+  const safeSourceCoords = sanitizeBengaluruCoords(source.lat, source.lng)
+  const safeDestCoords = sanitizeBengaluruCoords(destination.lat, destination.lng)
+
   const sequence: { name: string; lat: number; lng: number; isStop?: boolean; stopIndex?: number }[] = [
-    { name: source.name, lat: source.lat, lng: source.lng },
-    ...stops.map((s, idx) => ({ name: s.name, lat: s.lat, lng: s.lng, isStop: true, stopIndex: idx + 1 })),
-    { name: destination.name, lat: destination.lat, lng: destination.lng },
+    { name: source.name, lat: safeSourceCoords.lat, lng: safeSourceCoords.lng },
+    ...stops.map((s, idx) => {
+      const safePt = sanitizeBengaluruCoords(s.lat, s.lng)
+      return { name: s.name, lat: safePt.lat, lng: safePt.lng, isStop: true, stopIndex: idx + 1 }
+    }),
+    { name: destination.name, lat: safeDestCoords.lat, lng: safeDestCoords.lng },
   ]
 
   let totalDirectDist = 0

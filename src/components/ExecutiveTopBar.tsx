@@ -9,6 +9,7 @@ import { playClickSound } from '../utils/audioFeedback'
 import type { WeatherData } from '../hooks/useWeather'
 import { AnimatedWeatherIcon } from './AnimatedWeatherBadge'
 import DivyangjanLifelineModal from './DivyangjanLifelineModal'
+import { DecryptedText, ShinyText } from './reactbits'
 
 interface ExecutiveTopBarProps {
   user: any
@@ -21,6 +22,24 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
   const isAuthority = currentRole !== 'citizen'
   const [timeStr, setTimeStr] = useState<string>('')
   const [lifelineOpen, setLifelineOpen] = useState(false)
+
+  // Real-time ticking IST clock with proper interval and unmount cleanup
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date()
+      const istTime = now.toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
+      setTimeStr(`${istTime} IST`)
+    }
+    updateTime()
+    const timer = setInterval(updateTime, 1000)
+    return () => clearInterval(timer)
+  }, [])
 
   // Keyboard shortcut (Alt+A or Shift+A) for immediate inclusive access
   useEffect(() => {
@@ -74,7 +93,12 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
             }}
           />
           <span style={{ fontWeight: 800, letterSpacing: '0.04em', color: '#10B981' }}>
-            STATUS: NORMAL (ALL CLEAR)
+            <DecryptedText
+              text="STATUS: NORMAL (ALL CLEAR)"
+              speed={35}
+              characters="0123456789ABCDEF!#*@"
+              animateOn="view"
+            />
           </span>
         </div>
 
@@ -139,7 +163,7 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
             fontWeight: 800,
             letterSpacing: '0.04em',
           }}>
-            {isAuthority ? 'DISASTER COMMAND' : 'RESIDENT'}
+            <ShinyText text={isAuthority ? 'DISASTER COMMAND' : 'RESIDENT'} speed={2.8} />
           </span>
         </div>
 
@@ -168,7 +192,7 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
           title="Open Inclusive Divyangjan Assistive Suite (Shortcut: Alt+A)"
         >
           <span style={{ fontSize: 13 }}>♿</span>
-          <span>DIVYANGJAN LIFELINE</span>
+          <ShinyText text="DIVYANGJAN LIFELINE" speed={2.2} shimmerColor="#6EE7B7" />
         </motion.button>
 
         {/* Sign Out Button – Instant smooth transition with zero refresh */}

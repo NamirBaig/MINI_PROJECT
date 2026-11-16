@@ -28,6 +28,7 @@ import {
   pullCloudReliefData,
   type AuthorityAdvisory
 } from '../services/incidentAndReliefService'
+import { SpotlightCard, DecryptedText, ShinyText, CountUp, TiltedCard } from '../components/reactbits'
 
 interface DashboardProps {
   weatherData: WeatherData
@@ -817,7 +818,7 @@ export default function Dashboard({ weatherData }: DashboardProps) {
         {/* CITIZEN METRIC CARDS */}
         {currentRole === 'citizen' && (
           <>
-            <div className="bento-card">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(16, 185, 129, 0.22)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>City Flood Risk</span>
                 <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: riskMeta.color, background: riskMeta.bg, border: `1px solid ${riskMeta.border}` }}>
@@ -825,40 +826,40 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                 </span>
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: 'var(--tx)', lineHeight: 1 }}>
-                {overallRisk}<span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/100</span>
+                <CountUp to={overallRisk} duration={1.5} /><span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/100</span>
               </div>
               <div style={{ marginTop: 10, fontSize: 12, color: '#34D399', fontWeight: 600 }}>
                 Roads and storm canals flowing normally
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="bento-card">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(56, 189, 248, 0.2)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Today's Rainfall</span>
                 <Droplets size={18} color="#34D399" />
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: 'var(--tx)', lineHeight: 1 }}>
-                {weatherData.rainfall24h}<span style={{ fontSize: 16, color: 'var(--tx-muted)' }}> mm</span>
+                <CountUp to={weatherData.rainfall24h} decimals={1} duration={1.6} /><span style={{ fontSize: 16, color: 'var(--tx-muted)' }}> mm</span>
               </div>
               <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
                 Normal seasonal rain. No cloudburst alert.
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="bento-card">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(245, 158, 11, 0.2)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Underpasses on Watch</span>
                 <Compass size={18} color="#F59E0B" />
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: '#F59E0B', lineHeight: 1 }}>
-                3 <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>Spots</span>
+                <CountUp to={3} duration={1.2} /> <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>Spots</span>
               </div>
               <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
                 Silk Board, Marathahalli, Hebbal (Passable)
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="bento-card">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(16, 185, 129, 0.2)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>24x7 Helpline</span>
                 <PhoneCall size={18} color="#34D399" />
@@ -869,14 +870,14 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
                 BBMP Disaster Control Room (Toll-Free)
               </div>
-            </div>
+            </SpotlightCard>
           </>
         )}
 
         {/* UNIFIED AUTHORITY COMMAND METRIC CARDS */}
         {isAuthority && (
           <>
-            <div className="bento-card">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(16, 185, 129, 0.2)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>AWS Telemetry Grid</span>
                 <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#34D399', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
@@ -884,14 +885,14 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                 </span>
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: '#34D399', lineHeight: 1 }}>
-                842<span style={{ fontSize: 16, color: 'var(--tx-muted)' }}> / 842</span>
+                <CountUp to={842} duration={1.6} /><span style={{ fontSize: 16, color: 'var(--tx-muted)' }}> / 842</span>
               </div>
               <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
                 Automated rain gauge telemetry stations active
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="bento-card">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(56, 189, 248, 0.2)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>NDRF Rescue Fleet</span>
                 <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#34D399', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
@@ -899,14 +900,14 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                 </span>
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: '#34D399', lineHeight: 1 }}>
-                18 <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/ 28 Boats</span>
+                <CountUp to={18} duration={1.4} /> <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/ 28 Boats</span>
               </div>
               <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
                 Pre-positioned: Kendriya Vihar, EcoSpace & Hebbal
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="bento-card">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(245, 158, 11, 0.2)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Lake Holding Buffer</span>
                 <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#F59E0B', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
@@ -914,25 +915,25 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                 </span>
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: '#F59E0B', lineHeight: 1 }}>
-                81.4<span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>% Full</span>
+                <CountUp to={81.4} decimals={1} duration={1.6} /><span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>% Full</span>
               </div>
               <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
                 Bellandur: 82% • Amanikere: 94% • Varthur: 79%
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="bento-card">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(96, 165, 250, 0.2)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Dewatering & Logistics</span>
                 <Truck size={18} color="#60A5FA" />
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: '#60A5FA', lineHeight: 1 }}>
-                46 <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/ 64 Active</span>
+                <CountUp to={46} duration={1.5} /> <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/ 64 Active</span>
               </div>
               <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
                 500 GPM submersible units pumping underpasses & 12 shelters active
               </div>
-            </div>
+            </SpotlightCard>
 
             <div className="bento-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>

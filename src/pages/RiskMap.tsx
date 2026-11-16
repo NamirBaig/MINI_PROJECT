@@ -22,6 +22,7 @@ import {
   type RouteStop,
 } from '../services/safeRoutingService'
 import { getDeviceLiveLocation, type LiveLocationResult } from '../utils/geolocation'
+import { SpotlightCard, DecryptedText, ShinyText, MagnetButton } from '../components/reactbits'
 
 interface RiskMapProps {
   weatherData?: WeatherData
@@ -1037,7 +1038,11 @@ export default function RiskMap({ weatherData }: RiskMapProps = {}) {
                     <div style={{ fontSize: 11, color: '#FFFFFF' }}>
                       <b style={{ color: activeRouteType === 'safe' ? '#34D399' : '#EF4444' }}>
                         {activeRouteType === 'safe' ? '✓ Choke Point Evaded: ' : '⚠️ Choke Point Warning: '}
-                        {routeResult.blockedHazardName} ({routeResult.hazardWaterDepth} flood depth)
+                        <DecryptedText
+                          text={`${routeResult.blockedHazardName} (${routeResult.hazardWaterDepth} flood depth)`}
+                          speed={30}
+                          characters="0123456789!#*@"
+                        />
                       </b>
                       <div style={{ fontSize: 10.5, color: '#ddd', marginTop: 2 }}>
                         {activeRouteType === 'safe'
@@ -1049,8 +1054,7 @@ export default function RiskMap({ weatherData }: RiskMapProps = {}) {
                 )}
 
                 {/* ─── PRIMARY IN-APP TURN-BY-TURN NAVIGATION BUTTON ─── */}
-                <button
-                  type="button"
+                <MagnetButton
                   onClick={handleStartNavigation}
                   style={{
                     display: 'flex',
@@ -1073,7 +1077,7 @@ export default function RiskMap({ weatherData }: RiskMapProps = {}) {
                   }}
                 >
                   <Play size={18} fill="#030604" /> ▶️ Start Turn-by-Turn Navigation (In-App)
-                </button>
+                </MagnetButton>
               </div>
 
               {/* ─── TURN-BY-TURN INSTRUCTIONS ACCORDION (Directly below Planner) ─── */}
@@ -1128,12 +1132,16 @@ export default function RiskMap({ weatherData }: RiskMapProps = {}) {
                 )}
               </div>
 
-              {/* ─── NEAREST HIGH-GROUND SAFE SHELTER CARD ─── */}
-              <div className="bento-card" style={{
-                padding: '14px 16px',
-                background: 'linear-gradient(145deg, rgba(16, 185, 129, 0.10) 0%, rgba(9, 14, 11, 0.95) 100%)',
-                border: '1px solid rgba(52, 211, 153, 0.35)',
-              }}>
+              {/* ─── NEAREST HIGH-GROUND SAFE SHELTER CARD (SpotlightCard) ─── */}
+              <SpotlightCard
+                className="bento-card"
+                spotlightColor="rgba(16, 185, 129, 0.2)"
+                style={{
+                  padding: '14px 16px',
+                  background: 'linear-gradient(145deg, rgba(16, 185, 129, 0.10) 0%, rgba(9, 14, 11, 0.95) 100%)',
+                  border: '1px solid rgba(52, 211, 153, 0.35)',
+                }}
+              >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <span style={{ fontSize: 10.5, fontWeight: 800, color: '#34D399', textTransform: 'uppercase', letterSpacing: 0.5, display: 'flex', alignItems: 'center', gap: 4 }}>
                     <ShieldCheck size={13} /> NEAREST SAFE HAVEN
@@ -1160,7 +1168,7 @@ export default function RiskMap({ weatherData }: RiskMapProps = {}) {
                 >
                   <Navigation size={12} /> Navigate to this Safe Haven
                 </button>
-              </div>
+              </SpotlightCard>
             </div>
 
             {/* ─── RIGHT COLUMN: Interactive Real Black-Theme Map ─── */}

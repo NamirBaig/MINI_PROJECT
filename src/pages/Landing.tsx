@@ -14,6 +14,7 @@ import { useToast } from '../context/ToastContext'
 import { playClickSound, playSuccessSound } from '../utils/audioFeedback'
 import AnimatedWeatherBadge, { AnimatedWeatherIcon, AnimatedWeatherBoxCanvas } from '../components/AnimatedWeatherBadge'
 import DivyangjanLifelineModal from '../components/DivyangjanLifelineModal'
+import { SpotlightCard, DecryptedText, ShinyText, MagnetButton, CountUp } from '../components/reactbits'
 
 interface LandingProps {
   weatherData: WeatherData
@@ -277,7 +278,12 @@ export default function Landing({ weatherData }: LandingProps) {
             style={{ marginBottom: 24, boxShadow: '0 0 20px rgba(16,185,129,0.2)' }}
           >
             <span className="live-dot" />
-            <span>KSNDMC & BBMP Open Telemetry Integrated • Version 2.4</span>
+            <DecryptedText
+              text="KSNDMC & BBMP Open Telemetry Integrated • Version 2.4"
+              speed={30}
+              characters="0123456789ABCDEF!#*@"
+              animateOn="view"
+            />
           </motion.div>
 
           {/* Headline */}
@@ -330,39 +336,36 @@ export default function Landing({ weatherData }: LandingProps) {
             Simulate flash floods, explore ward sensor matrices, and respond with scientific precision.
           </motion.p>
 
-          {/* CTA Buttons */}
+          {/* CTA Buttons with React Bits MagnetButton */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55, duration: 0.5 }}
             style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}
           >
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
+            <MagnetButton
               className="btn-shiny"
               onClick={() => handleGatedNav('/dashboard', 'Live SafeGround Dashboard')}
+              style={{ gap: 8 }}
             >
               <Activity size={18} /> Launch Live Dashboard <ArrowRight size={16} />
-            </motion.button>
+            </MagnetButton>
 
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
+            <MagnetButton
               className="btn-glass"
               onClick={() => handleGatedNav('/yelahanka', 'Yelahanka Telemetry Hub')}
+              style={{ gap: 8 }}
             >
               <Radio size={18} color="#34D399" /> Yelahanka Telemetry Hub
-            </motion.button>
+            </MagnetButton>
 
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
+            <MagnetButton
               className="btn-glass"
               onClick={() => handleGatedNav('/preparedness', 'Family Preparedness Plan')}
+              style={{ gap: 8 }}
             >
               <CheckSquare size={18} color="#34D399" /> Family Preparedness Plan
-            </motion.button>
+            </MagnetButton>
           </motion.div>
 
           {/* ─── ♿ Divyangjan Inclusive Lifeline Hero Banner ───────────────── */}

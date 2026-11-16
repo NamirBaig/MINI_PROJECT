@@ -845,3 +845,34 @@ html, body, button, a, input, select, textarea {
   transform: scale(1.15) !important;
 }
 
+/* ─── React Bits Shiny Shimmer Animation ─── */
+@keyframes shinyShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ─── Mobile Safe Area Inset & Momentum Scrolling ─── */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .mobile-dock {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .floating-relief-container {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .app-main-content {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Ultra-smooth momentum scrolling on iOS and mobile WebKit */
+.app-main-content,
+.riskmap-sidebar,
+.page-container {
+  -webkit-overflow-scrolling: touch;
+}
+
+
