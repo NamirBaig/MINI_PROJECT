@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ShieldAlert, CheckCircle2, XCircle, Truck, HeartPulse,
@@ -41,6 +42,12 @@ import {
   type WardPreparednessStat,
   type UserDonationSummary,
 } from '../services/incidentAndReliefService'
+import {
+  getActiveLifelineEvents,
+  acknowledgeLifelineEvent,
+  subscribeToLifelineEvents,
+  type DivyangjanLifelineEvent,
+} from '../services/divyangjanService'
 
 const BENGALURU_ZONES = [
   'All', 'Yelahanka', 'Mahadevapura', 'Bommanahalli', 'East',
@@ -58,7 +65,7 @@ const HOSPITAL_OPTIONS = [
   'BWSSB Emergency Tanker Supply Base #2',
 ]
 
-type AuthorityTab = 'requests' | 'water_damage' | 'red_zones' | 'ward_preparedness' | 'relief_donations'
+type AuthorityTab = 'requests' | 'divyangjan_lifeline' | 'water_damage' | 'red_zones' | 'ward_preparedness' | 'relief_donations'
 
 export default function AuthorityRequestTriage() {
   const { user, currentRole } = useAuth()
@@ -99,6 +106,9 @@ export default function AuthorityRequestTriage() {
   const [reliefTotals, setReliefTotals] = useState({ totalAmount: 0, totalDonors: 0, totalTransactions: 0 })
   const [donorSearch, setDonorSearch] = useState('')
 
+  // Divyangjan Lifeline Signals State
+  const [lifelineEvents, setLifelineEvents] = useState<DivyangjanLifelineEvent[]>(() => getActiveLifelineEvents())
+
   // Approve Action Modal
   const [approveModalItem, setApproveModalItem] = useState<EmergencyRequest | null>(null)
   const [allocatedHospital, setAllocatedHospital] = useState(HOSPITAL_OPTIONS[0])
@@ -126,6 +136,7 @@ export default function AuthorityRequestTriage() {
     setWardStats(getWardPreparednessStats())
     setDonationSummaries(getUserDonationSummaries())
     setReliefTotals(getTotalReliefFunds())
+    setLifelineEvents(getActiveLifelineEvents())
   }
 
   const [isSyncing, setIsSyncing] = useState(false)
@@ -144,6 +155,13 @@ export default function AuthorityRequestTriage() {
     }
   }
 
+  const handleAcknowledgeLifeline = (id: string) => {
+    playSuccessSound()
+    acknowledgeLifelineEvent(id, authorityName)
+    refreshAll()
+    toast.success('Lifeline Signal Acknowledged', 'Dispatched SDRF rescue craft. Signal permanently cleared from active triage queue.')
+  }
+
   useEffect(() => {
     refreshAll()
     pullCloudRequests().then(refreshAll)
@@ -153,12 +171,14 @@ export default function AuthorityRequestTriage() {
     const unsubRep = subscribeToDamageReports(refreshAll)
     const unsubAdv = subscribeToAdvisories(refreshAll)
     const unsubDon = subscribeToDonations(refreshAll)
+    const unsubLL = subscribeToLifelineEvents(refreshAll)
 
     return () => {
       unsubReq()
       unsubRep()
       unsubAdv()
       unsubDon()
+      unsubLL()
     }
   }, [activeTab])
 
@@ -202,6 +222,7 @@ export default function AuthorityRequestTriage() {
   const pendingRequestsCount = requests.filter(r => r.status === 'PENDING').length
   const pendingReportsCount = damageReports.filter(r => r.status === 'PENDING_REVIEW').length
   const redZonesCount = redZones.length
+  const activeLifelineCount = lifelineEvents.length
 
   // Handlers for Emergency Requests
   const handleOpenApprove = (req: EmergencyRequest) => {
@@ -542,6 +563,38 @@ export default function AuthorityRequestTriage() {
           {pendingRequestsCount > 0 && (
             <span style={{ padding: '2px 6px', borderRadius: 10, background: activeTab === 'requests' ? '#000' : '#EF4444', color: '#fff', fontSize: 10 }}>
               {pendingRequestsCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          onClick={() => {
+            playClickSound()
+            setActiveTab('divyangjan_lifeline')
+          }}
+          style={{
+            flex: 1,
+            minWidth: 175,
+            padding: '10px 14px',
+            borderRadius: 10,
+            border: 'none',
+            background: activeTab === 'divyangjan_lifeline' ? '#7C3AED' : 'transparent',
+            color: '#FFFFFF',
+            fontSize: 12.5,
+            fontWeight: 800,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            transition: 'all 0.15s ease',
+          }}
+        >
+          <span style={{ fontSize: 15 }}>♿</span>
+          Divyangjan Lifeline
+          {activeLifelineCount > 0 && (
+            <span style={{ padding: '2px 6px', borderRadius: 10, background: activeTab === 'divyangjan_lifeline' ? '#000' : '#EF4444', color: '#fff', fontSize: 10, fontWeight: 900 }}>
+              {activeLifelineCount}
             </span>
           )}
         </button>
@@ -913,6 +966,194 @@ export default function AuthorityRequestTriage() {
                   </div>
                 )
               })
+            )}
+          </div>
+        </motion.div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════
+          TAB: DIVYANGJAN LIFELINE ACTIVE SIGNALS
+          ══════════════════════════════════════════════════════════════ */}
+      {activeTab === 'divyangjan_lifeline' && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 20 }}>♿</span>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#FFFFFF' }}>
+                  Divyangjan Lifeline Real-Time SOS & Telemetry Monitor
+                </h3>
+                {activeLifelineCount > 0 && (
+                  <span style={{
+                    padding: '3px 8px',
+                    borderRadius: 8,
+                    background: '#EF4444',
+                    color: '#FFFFFF',
+                    fontSize: 11,
+                    fontWeight: 800,
+                  }}>
+                    {activeLifelineCount} ACTIVE SIGNAL{activeLifelineCount > 1 ? 'S' : ''}
+                  </span>
+                )}
+              </div>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--tx-muted)', marginTop: 2 }}>
+                Real-time tracking of vulnerable residents (wheelchair, vision, auditory, bedridden) with exact GPS coordinates, timestamp, and active distress tool.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {lifelineEvents.length === 0 ? (
+              <div style={{
+                background: 'rgba(16, 185, 129, 0.08)',
+                border: '1px dashed #10B981',
+                borderRadius: 12,
+                padding: '32px 20px',
+                textAlign: 'center',
+                color: '#10B981',
+              }}>
+                <ShieldCheck size={36} style={{ margin: '0 auto 10px', display: 'block' }} />
+                <div style={{ fontSize: 15, fontWeight: 800 }}>All Divyangjan Distress Signals Acknowledged & Resolved</div>
+                <div style={{ fontSize: 12, color: 'var(--tx-muted)', marginTop: 4 }}>
+                  No active emergency lifeline broadcasts from vulnerable citizens in Bengaluru at this moment.
+                </div>
+              </div>
+            ) : (
+              <AnimatePresence>
+                {lifelineEvents.map(event => (
+                  <motion.div
+                    key={event.id}
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, height: 0, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.03)',
+                      border: '1px solid rgba(239, 68, 68, 0.4)',
+                      borderRadius: 12,
+                      padding: '16px 18px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 12,
+                      boxShadow: '0 4px 16px rgba(239, 68, 68, 0.1)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span style={{ fontSize: 15, fontWeight: 800, color: '#FFFFFF' }}>
+                            👤 {event.userName}
+                          </span>
+                          <span style={{ fontSize: 11, background: 'rgba(239, 68, 68, 0.2)', color: '#FCA5A5', border: '1px solid rgba(239, 68, 68, 0.4)', padding: '2px 8px', borderRadius: 6, fontWeight: 700 }}>
+                            {event.vulnerabilityType || 'Vulnerable Citizen'}
+                          </span>
+                          <span style={{ fontSize: 11, color: 'var(--tx-muted)' }}>
+                            Token #{event.id}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--tx-muted)', marginTop: 3 }}>
+                          📞 {event.userPhone || '+91 98450 00112'} • ✉️ {event.userEmail}
+                        </div>
+                      </div>
+
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: '#EF4444', display: 'flex', alignItems: 'center', gap: 5, justifyContent: 'flex-end' }}>
+                          <Clock size={13} /> When: {event.timeFormatted}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Where / Live Location */}
+                    <div style={{
+                      background: 'rgba(0, 0, 0, 0.25)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: 10,
+                      padding: '12px 14px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 10,
+                    }}>
+                      <div>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: '#F87171', textTransform: 'uppercase', letterSpacing: 0.5, display: 'flex', alignItems: 'center', gap: 5 }}>
+                          <MapPin size={13} /> Where (Live GPS Location):
+                        </div>
+                        <div style={{ fontSize: 13.5, fontWeight: 700, color: '#FFFFFF', marginTop: 3 }}>
+                          {event.address} ({event.zone} Zone)
+                        </div>
+                        <div style={{ fontSize: 11.5, color: '#34D399', fontFamily: 'monospace', marginTop: 3 }}>
+                          GPS: {event.latitude.toFixed(5)}°N, {event.longitude.toFixed(5)}°E (±{event.accuracy}m radius)
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                        <Link
+                          to={`/risk-map?lat=${event.latitude}&lng=${event.longitude}&label=${encodeURIComponent(event.userName)}`}
+                          style={{ textDecoration: 'none' }}
+                        >
+                          <button
+                            style={{
+                              background: '#2563EB',
+                              color: '#FFFFFF',
+                              border: 'none',
+                              borderRadius: 8,
+                              padding: '8px 14px',
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
+                            <Compass size={14} /> Open in Cartography
+                          </button>
+                        </Link>
+
+                        <button
+                          onClick={() => handleAcknowledgeLifeline(event.id)}
+                          style={{
+                            background: '#10B981',
+                            color: '#000000',
+                            border: 'none',
+                            borderRadius: 8,
+                            padding: '8px 16px',
+                            fontSize: 12,
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                          }}
+                        >
+                          <CheckCircle2 size={14} /> Acknowledge & Dispatch Unit
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* For What Purpose & Functionality Used */}
+                    <div style={{
+                      background: 'rgba(245, 158, 11, 0.1)',
+                      border: '1px solid rgba(245, 158, 11, 0.3)',
+                      borderRadius: 10,
+                      padding: '12px 14px',
+                      color: '#FCD34D',
+                      fontSize: 12.5,
+                      lineHeight: 1.5,
+                    }}>
+                      <div style={{ fontWeight: 800, marginBottom: 3, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Radio size={14} color="#F59E0B" />
+                        Distress Functionality Used: <span style={{ color: '#FFFFFF' }}>{event.functionalityUsed}</span>
+                      </div>
+                      <div>
+                        <b style={{ color: '#FDE68A' }}>For What Purpose:</b> {event.purpose}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             )}
           </div>
         </motion.div>

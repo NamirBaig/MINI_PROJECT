@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import {
   ShieldCheck, Radio, LogOut,
-  Activity, Clock
+  Activity, Clock, Menu, AlertCircle
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { playClickSound } from '../utils/audioFeedback'
 import type { WeatherData } from '../hooks/useWeather'
 import { AnimatedWeatherIcon } from './AnimatedWeatherBadge'
 import DivyangjanLifelineModal from './DivyangjanLifelineModal'
+import { getActiveLifelineEvents, subscribeToLifelineEvents } from '../services/divyangjanService'
 
 interface ExecutiveTopBarProps {
   user: any
@@ -21,6 +22,15 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
   const isAuthority = currentRole !== 'citizen'
   const [timeStr, setTimeStr] = useState<string>('')
   const [lifelineOpen, setLifelineOpen] = useState(false)
+  const [activeLifelineCount, setActiveLifelineCount] = useState<number>(() => getActiveLifelineEvents().length)
+
+  useEffect(() => {
+    setActiveLifelineCount(getActiveLifelineEvents().length)
+    const unsub = subscribeToLifelineEvents(() => {
+      setActiveLifelineCount(getActiveLifelineEvents().length)
+    })
+    return () => unsub()
+  }, [])
 
   // Real-time ticking IST clock with proper interval and unmount cleanup
   useEffect(() => {
@@ -75,7 +85,64 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
       }}
     >
       {/* ─── Left: City Telemetry & Status ────────── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        {/* Navigation Menu Trigger */}
+        <motion.button
+          whileHover={{ scale: 1.05, background: '#F8FAFC' }}
+          whileTap={{ scale: 0.94 }}
+          onClick={() => {
+            playClickSound()
+            window.dispatchEvent(new CustomEvent('toggle-sidebar'))
+          }}
+          title="Toggle Navigation Menu (or hover leftmost edge)"
+          style={{
+            background: 'transparent',
+            border: '1px solid #E2E8F0',
+            borderRadius: 7,
+            padding: '3px 8px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 5,
+            cursor: 'pointer',
+            color: '#334155',
+            fontSize: '11px',
+            fontWeight: 600,
+          }}
+        >
+          <Menu size={13} color="#059669" />
+          <span>Menu</span>
+        </motion.button>
+
+        {/* Divyangjan Active Signal Alert Badge for Authorities */}
+        {activeLifelineCount > 0 && (
+          <motion.div
+            initial={{ scale: 0.9 }}
+            animate={{ scale: [1, 1.04, 1] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            onClick={() => {
+              playClickSound()
+              window.location.href = '/resources'
+            }}
+            title={`${activeLifelineCount} vulnerable citizen(s) currently broadcasting assistive lifeline rescue signals`}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              background: '#FEF2F2',
+              border: '1px solid #FECACA',
+              padding: '3px 8px',
+              borderRadius: 20,
+              color: '#DC2626',
+              fontSize: '11px',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#DC2626', display: 'inline-block' }} />
+            <span>♿ {activeLifelineCount} Lifeline Signal{activeLifelineCount > 1 ? 's' : ''}</span>
+          </motion.div>
+        )}
+
         {/* Status indicator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <span

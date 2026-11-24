@@ -28,6 +28,12 @@ import {
   pullCloudReliefData,
   type AuthorityAdvisory
 } from '../services/incidentAndReliefService'
+import {
+  getActiveLifelineEvents,
+  acknowledgeLifelineEvent,
+  subscribeToLifelineEvents,
+  type DivyangjanLifelineEvent
+} from '../services/divyangjanService'
 import { SpotlightCard, DecryptedText, ShinyText, CountUp, TiltedCard } from '../components/reactbits'
 
 interface DashboardProps {
@@ -198,7 +204,15 @@ export default function Dashboard({ weatherData }: DashboardProps) {
   const [expandedAlert, setExpandedAlert] = useState<string | null>('c1')
   const [selectedZoneFilter, setSelectedZoneFilter] = useState<'all' | 'high' | 'moderate'>('all')
   const [climateTimeline, setClimateTimeline] = useState<'10yr' | '5yr' | 'recent'>('10yr')
-  const [acknowledgedAlerts, setAcknowledgedAlerts] = useState<string[]>([])
+  const [acknowledgedAlerts, setAcknowledgedAlerts] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('safeground_acknowledged_alerts')
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
+  const [activeLifelineEvents, setActiveLifelineEvents] = useState<DivyangjanLifelineEvent[]>(() => getActiveLifelineEvents())
 
   // Citizen Modals
   const [sosModalOpen, setSosModalOpen] = useState(false)
@@ -240,6 +254,7 @@ export default function Dashboard({ weatherData }: DashboardProps) {
   useEffect(() => {
     setLiveAdvisories(getAllAdvisories())
     setReliefTotals(getTotalReliefFunds())
+    setActiveLifelineEvents(getActiveLifelineEvents())
 
     const unsubscribe = subscribeToAdvisories(() => {
       setLiveAdvisories(getAllAdvisories())
@@ -247,9 +262,13 @@ export default function Dashboard({ weatherData }: DashboardProps) {
     const unsubDon = subscribeToDonations(() => {
       setReliefTotals(getTotalReliefFunds())
     })
+    const unsubLL = subscribeToLifelineEvents(() => {
+      setActiveLifelineEvents(getActiveLifelineEvents())
+    })
     return () => {
       unsubscribe()
       unsubDon()
+      unsubLL()
     }
   }, [])
 
@@ -308,12 +327,28 @@ export default function Dashboard({ weatherData }: DashboardProps) {
     : ROLE_ALERTS.citizen
 
   const alerts = isAuthority ? baseAlerts : [...mappedOfficialAdvisories, ...baseAlerts]
+  // Filter out acknowledged notices: once an authority acknowledges, it is permanently removed!
+  const visibleAlerts = alerts.filter(a => !acknowledgedAlerts.includes(a.id))
 
   const handleAcknowledgeAlert = (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
     playSuccessSound()
-    setAcknowledgedAlerts(prev => [...prev, id])
-    toast.success('Alert Acknowledged', 'Recorded in personal emergency log')
+    setAcknowledgedAlerts(prev => {
+      const updated = prev.includes(id) ? prev : [...prev, id]
+      try {
+        localStorage.setItem('safeground_acknowledged_alerts', JSON.stringify(updated))
+      } catch {}
+      return updated
+    })
+    toast.success('Notice Acknowledged & Cleared', 'Notice removed from active operations feed.')
+  }
+
+  const handleAcknowledgeLifeline = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation()
+    playSuccessSound()
+    acknowledgeLifelineEvent(id, citizenName)
+    setActiveLifelineEvents(getActiveLifelineEvents())
+    toast.success('Lifeline Signal Acknowledged', 'Emergency rescue team dispatched. Signal cleared from active feed.')
   }
 
   const handleShareAlert = (title: string, e: React.MouseEvent) => {
@@ -650,6 +685,195 @@ export default function Dashboard({ weatherData }: DashboardProps) {
           </div>
         )}
 
+        {/* Real-time Divyangjan Lifeline Emergency Monitor for Authorities */}
+        {isAuthority && (
+          <div style={{ marginTop: 20, marginBottom: 16 }}>
+            <div style={{
+              background: '#FFFFFF',
+              border: activeLifelineEvents.length > 0 ? '1.5px solid #EF4444' : '1px solid #E2E8F0',
+              borderRadius: 16,
+              padding: '20px 22px',
+              boxShadow: activeLifelineEvents.length > 0 ? '0 10px 30px -4px rgba(239, 68, 68, 0.12)' : '0 1px 3px rgba(0,0,0,0.03)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: activeLifelineEvents.length > 0 ? '#FEE2E2' : '#ECFDF5',
+                    color: activeLifelineEvents.length > 0 ? '#DC2626' : '#059669',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                    <Radio size={20} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span>♿ Divyangjan Inclusive Lifeline • Live Citizen Tracking</span>
+                      {activeLifelineEvents.length > 0 ? (
+                        <span style={{ fontSize: 11, background: '#DC2626', color: '#FFFFFF', padding: '2px 8px', borderRadius: 12, fontWeight: 700 }}>
+                          {activeLifelineEvents.length} ACTIVE SIGNAL{activeLifelineEvents.length > 1 ? 'S' : ''}
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: 11, background: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', padding: '2px 8px', borderRadius: 12, fontWeight: 600 }}>
+                          All Clear • 0 Active
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
+                      Real-time live location, timestamps, functionality used, and emergency distress purpose for vulnerable citizens
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {activeLifelineEvents.length === 0 ? (
+                <div style={{ padding: '16px 20px', textAlign: 'center', background: '#F8FAFC', borderRadius: 12, border: '1px dashed #CBD5E1', color: '#64748B', fontSize: 12.5 }}>
+                  ✓ No active Divyangjan distress signals. When any citizen uses the Lifeline (Voice, Sonar, Strobe, Siren, Shelter navigation), their live GPS and emergency purpose appear here immediately.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <AnimatePresence>
+                    {activeLifelineEvents.map((event) => (
+                      <motion.div
+                        key={event.id}
+                        layout
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, height: 0, scale: 0.95 }}
+                        transition={{ duration: 0.2 }}
+                        style={{
+                          background: '#FFF5F5',
+                          border: '1px solid #FECACA',
+                          borderRadius: 12,
+                          padding: '16px 18px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 10,
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <span style={{ fontSize: 14.5, fontWeight: 800, color: '#991B1B' }}>
+                                👤 {event.userName}
+                              </span>
+                              <span style={{ fontSize: 11, background: '#FEE2E2', color: '#B91C1C', border: '1px solid #FCA5A5', padding: '2px 7px', borderRadius: 6, fontWeight: 700 }}>
+                                {event.vulnerabilityType || 'Special Needs'}
+                              </span>
+                              <span style={{ fontSize: 11, color: '#64748B' }}>
+                                Token #{event.id}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: 11.5, color: '#64748B', marginTop: 2 }}>
+                              📞 {event.userPhone || '+91 98450 00112'} • ✉️ {event.userEmail}
+                            </div>
+                          </div>
+
+                          <div style={{ textAlign: 'right' }}>
+                            <div style={{ fontSize: 11.5, fontWeight: 700, color: '#DC2626' }}>
+                              ⏱️ When: {event.timeFormatted}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Where / Live Location */}
+                        <div style={{
+                          background: '#FFFFFF',
+                          border: '1px solid #FCA5A5',
+                          borderRadius: 8,
+                          padding: '10px 14px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 10,
+                        }}>
+                          <div>
+                            <div style={{ fontSize: 11, fontWeight: 700, color: '#991B1B', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                              📍 Where (Live Location):
+                            </div>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+                              {event.address} ({event.zone} Zone)
+                            </div>
+                            <div style={{ fontSize: 11.5, color: '#059669', fontFamily: 'monospace', marginTop: 2 }}>
+                              GPS: {event.latitude.toFixed(5)}°N, {event.longitude.toFixed(5)}°E (±{event.accuracy}m radius)
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <Link
+                              to={`/risk-map?lat=${event.latitude}&lng=${event.longitude}&label=${encodeURIComponent(event.userName)}`}
+                              style={{ textDecoration: 'none' }}
+                            >
+                              <button
+                                style={{
+                                  background: '#2563EB',
+                                  color: '#FFFFFF',
+                                  border: 'none',
+                                  borderRadius: 8,
+                                  padding: '7px 12px',
+                                  fontSize: 11.5,
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 5,
+                                }}
+                              >
+                                <Compass size={13} /> View Live on Map
+                              </button>
+                            </Link>
+
+                            <button
+                              onClick={(e) => handleAcknowledgeLifeline(event.id, e)}
+                              style={{
+                                background: '#059669',
+                                color: '#FFFFFF',
+                                border: 'none',
+                                borderRadius: 8,
+                                padding: '7px 14px',
+                                fontSize: 11.5,
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 5,
+                              }}
+                            >
+                              <CheckCircle2 size={13} /> Acknowledge & Dispatch
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* For What Purpose & Functionality Used */}
+                        <div style={{
+                          background: '#FEF3C7',
+                          border: '1px solid #FDE68A',
+                          borderRadius: 8,
+                          padding: '10px 14px',
+                          color: '#92400E',
+                          fontSize: 12.5,
+                          lineHeight: 1.5,
+                        }}>
+                          <div style={{ fontWeight: 800, marginBottom: 2 }}>
+                            🚨 Functionality Used: <span style={{ color: '#B45309' }}>{event.functionalityUsed}</span>
+                          </div>
+                          <div>
+                            <b>For What Purpose:</b> {event.purpose}
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* 2. UNIFIED AUTHORITY OPERATIONS COCKPIT */}
         {isAuthority && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
@@ -965,140 +1189,165 @@ export default function Dashboard({ weatherData }: DashboardProps) {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {alerts.map(alert => {
-            const isExpanded = expandedAlert === alert.id
-            const isAck = acknowledgedAlerts.includes(alert.id)
-            const meta = SEVERITY_CONFIG[alert.sev] || SEVERITY_CONFIG.LOW
+          {visibleAlerts.length === 0 ? (
+            <div style={{
+              padding: '32px 20px',
+              textAlign: 'center',
+              background: '#F8FAFC',
+              border: '1px dashed #CBD5E1',
+              borderRadius: 12,
+              color: '#64748B',
+            }}>
+              <CheckCircle2 size={24} color="#059669" style={{ margin: '0 auto 8px', display: 'block' }} />
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F172A' }}>
+                All Operational Notices Acknowledged & Cleared
+              </div>
+              <div style={{ fontSize: 11.5, color: '#64748B', marginTop: 4 }}>
+                {acknowledgedAlerts.length} notice(s) acknowledged and archived. New live directives will appear here automatically.
+              </div>
+            </div>
+          ) : (
+            <AnimatePresence>
+              {visibleAlerts.map(alert => {
+                const isExpanded = expandedAlert === alert.id
+                const meta = SEVERITY_CONFIG[alert.sev] || SEVERITY_CONFIG.LOW
 
-            return (
-              <motion.div
-                key={alert.id}
-                onClick={() => {
-                  playClickSound()
-                  setExpandedAlert(isExpanded ? null : alert.id)
-                }}
-                style={{
-                  background: '#FFFFFF',
-                  border: `1px solid ${isExpanded ? meta.color : '#E2E8F0'}`,
-                  borderRadius: 12,
-                  padding: '16px 18px',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                  boxShadow: isExpanded ? `0 4px 16px ${meta.bg}` : '0 1px 3px rgba(0,0,0,0.03)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{
-                      fontSize: 10,
-                      fontWeight: 800,
-                      padding: '3px 8px',
-                      borderRadius: 6,
-                      color: meta.color,
-                      background: meta.bg,
-                      border: `1px solid ${meta.border}`,
-                    }}>
-                      {alert.sev}
-                    </span>
-                    {(alert as any).isOfficialGovt && (
-                      <span style={{
-                        fontSize: 9.5,
-                        fontWeight: 900,
-                        padding: '2px 7px',
-                        borderRadius: 5,
-                        background: '#EF4444',
-                        color: '#FFFFFF',
-                        letterSpacing: '0.04em',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                      }}>
-                        <Radio size={11} /> OFFICIAL DIRECTIVE
-                      </span>
-                    )}
-                    <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--tx)' }}>
-                      {alert.title}
-                    </span>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span style={{ fontSize: 12, color: 'var(--tx-muted)' }}>{alert.time}</span>
-                    {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </div>
-                </div>
-
-                <AnimatePresence>
-                  {isExpanded && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #E2E8F0' }}
-                    >
-                      <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.6, marginBottom: 12 }}>
-                        {alert.detail}
-                      </div>
-
-                      <div style={{
-                        background: '#ECFDF5',
-                        border: '1px solid #A7F3D0',
-                        padding: '10px 14px',
-                        borderRadius: 8,
-                        fontSize: 13,
-                        color: '#065F46',
-                        fontWeight: 600,
-                        marginBottom: 14,
-                      }}>
-                        ⚡ Action: {alert.action}
-                      </div>
-
-                      <div style={{ display: 'flex', gap: 10 }}>
-                        <button
-                          onClick={(e) => handleAcknowledgeAlert(alert.id, e)}
-                          disabled={isAck}
-                          style={{
-                            padding: '8px 16px',
-                            borderRadius: 8,
-                            border: 'none',
-                            background: isAck ? '#F1F5F9' : '#059669',
-                            color: isAck ? '#94A3B8' : '#FFFFFF',
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: isAck ? 'default' : 'pointer',
-                            display: 'flex',
+                return (
+                  <motion.div
+                    key={alert.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, height: 0, scale: 0.95, margin: 0, padding: 0 }}
+                    transition={{ duration: 0.2 }}
+                    onClick={() => {
+                      playClickSound()
+                      setExpandedAlert(isExpanded ? null : alert.id)
+                    }}
+                    style={{
+                      background: '#FFFFFF',
+                      border: `1px solid ${isExpanded ? meta.color : '#E2E8F0'}`,
+                      borderRadius: 12,
+                      padding: '16px 18px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      boxShadow: isExpanded ? `0 4px 16px ${meta.bg}` : '0 1px 3px rgba(0,0,0,0.03)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span style={{
+                          fontSize: 10,
+                          fontWeight: 800,
+                          padding: '3px 8px',
+                          borderRadius: 6,
+                          color: meta.color,
+                          background: meta.bg,
+                          border: `1px solid ${meta.border}`,
+                        }}>
+                          {alert.sev}
+                        </span>
+                        {(alert as any).isOfficialGovt && (
+                          <span style={{
+                            fontSize: 9.5,
+                            fontWeight: 900,
+                            padding: '2px 7px',
+                            borderRadius: 5,
+                            background: '#EF4444',
+                            color: '#FFFFFF',
+                            letterSpacing: '0.04em',
+                            display: 'inline-flex',
                             alignItems: 'center',
-                            gap: 6,
-                          }}
-                        >
-                          <CheckCircle2 size={14} />
-                          {isAck ? 'Acknowledged' : 'Acknowledge Notice'}
-                        </button>
+                            gap: 4,
+                          }}>
+                            <Radio size={11} /> OFFICIAL DIRECTIVE
+                          </span>
+                        )}
+                        <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--tx)' }}>
+                          {alert.title}
+                        </span>
+                      </div>
 
-                        <button
-                          onClick={(e) => handleShareAlert(alert.title, e)}
-                          style={{
-                            padding: '8px 16px',
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <span style={{ fontSize: 12, color: 'var(--tx-muted)' }}>{alert.time}</span>
+                        {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      </div>
+                    </div>
+
+                    <AnimatePresence>
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #E2E8F0' }}
+                        >
+                          <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.6, marginBottom: 12 }}>
+                            {alert.detail}
+                          </div>
+
+                          <div style={{
+                            background: '#ECFDF5',
+                            border: '1px solid #A7F3D0',
+                            padding: '10px 14px',
                             borderRadius: 8,
-                            border: '1px solid #CBD5E1',
-                            background: '#FFFFFF',
-                            color: '#0F172A',
-                            fontSize: 12,
+                            fontSize: 13,
+                            color: '#065F46',
                             fontWeight: 600,
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 6,
-                          }}
-                        >
-                          <Share2 size={14} /> Share Advisory
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            )
-          })}
+                            marginBottom: 14,
+                          }}>
+                            ⚡ Action: {alert.action}
+                          </div>
+
+                          <div style={{ display: 'flex', gap: 10 }}>
+                            <button
+                              onClick={(e) => handleAcknowledgeAlert(alert.id, e)}
+                              style={{
+                                padding: '8px 16px',
+                                borderRadius: 8,
+                                border: 'none',
+                                background: '#059669',
+                                color: '#FFFFFF',
+                                fontSize: 12,
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                boxShadow: '0 1px 3px rgba(5, 150, 105, 0.25)',
+                              }}
+                            >
+                              <CheckCircle2 size={14} />
+                              Acknowledge & Clear Notice
+                            </button>
+
+                            <button
+                              onClick={(e) => handleShareAlert(alert.title, e)}
+                              style={{
+                                padding: '8px 16px',
+                                borderRadius: 8,
+                                border: '1px solid #CBD5E1',
+                                background: '#FFFFFF',
+                                color: '#0F172A',
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 6,
+                              }}
+                            >
+                              <Share2 size={14} /> Share Advisory
+                            </button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                )
+              })}
+            </AnimatePresence>
+          )}
         </div>
       </div>
 

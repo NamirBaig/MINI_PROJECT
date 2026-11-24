@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 import { playClickSound, playSuccessSound, playAlertSound } from '../utils/audioFeedback'
 import { getDeviceLiveLocation, type LiveLocationResult } from '../utils/geolocation'
+import { recordLifelineActivation } from '../services/divyangjanService'
+import { useAuth } from '../hooks/useAuth'
 
 interface DivyangjanLifelineModalProps {
   isOpen: boolean
@@ -48,6 +50,7 @@ export default function DivyangjanLifelineModal({
   onClose,
   onOpenEmergencyRequest,
 }: DivyangjanLifelineModalProps) {
+  const { user } = useAuth()
   const [activeTab, setActiveTab] = useState<AssistiveTab>('blind_audio')
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [sonarActive, setSonarActive] = useState(false)
@@ -119,6 +122,26 @@ export default function DivyangjanLifelineModal({
     }
   }
 
+  // Helper to record real-time Divyangjan Lifeline activation for authorities
+  const broadcastActivation = (functionalityUsed: string, purpose: string, vulnerabilityType?: string) => {
+    try {
+      recordLifelineActivation({
+        userName: user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Resident with Assistive Device',
+        userEmail: user?.email || 'resident@bengaluru.in',
+        functionalityUsed,
+        purpose,
+        latitude: gpsLocation?.latitude || 13.0991,
+        longitude: gpsLocation?.longitude || 77.5913,
+        address: gpsLocation?.formattedAddress || 'Kendriya Vihar, Ballari Road, Yelahanka',
+        zone: gpsLocation?.nearestZone || 'Yelahanka',
+        accuracy: gpsLocation?.accuracy || 10,
+        vulnerabilityType: vulnerabilityType || 'Divyangjan Assistive User',
+      })
+    } catch (e) {
+      console.warn('Could not broadcast lifeline activation:', e)
+    }
+  }
+
   // ─── 1. WEB SPEECH API (Voice Navigation for Blind) ───
   const handleSpeakBulletin = (customText?: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
@@ -131,6 +154,12 @@ export default function DivyangjanLifelineModal({
       setIsSpeaking(false)
       return
     }
+
+    broadcastActivation(
+      'Web Speech API Voice Navigation & Safe Corridor Spoken Bulletin',
+      'Visually impaired resident activated spoken audio guidance for live flood situational awareness and navigation to nearest accessible high ground.',
+      'Visually Impaired'
+    )
 
     const bulletin =
       customText ||
@@ -162,6 +191,12 @@ export default function DivyangjanLifelineModal({
       return
     }
     playClickSound()
+
+    broadcastActivation(
+      'Acoustic Directional Sonar Ping (Web Audio API)',
+      'Activated pulsating directional sonar beacon (880Hz - 1174Hz) for acoustic navigation through dark or submerged flood corridors.',
+      'Visually Impaired'
+    )
 
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
@@ -205,6 +240,12 @@ export default function DivyangjanLifelineModal({
     playClickSound()
     setStrobeActive(true)
 
+    broadcastActivation(
+      'Visual Strobe & Haptic Vibration Beacon (SOS Morse)',
+      'Deaf resident triggered high-contrast optical strobe and rhythmic tactile vibration pattern to confirm disaster warnings.',
+      'Hearing Impaired'
+    )
+
     // Trigger rhythmic tactile vibration on mobile
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       // SOS Morse pattern: 3 short, 3 long, 3 short
@@ -227,6 +268,12 @@ export default function DivyangjanLifelineModal({
     playAlertSound()
     setSirenActive(true)
     setStrobeActive(true)
+
+    broadcastActivation(
+      'LifeBeacon™ Rooftop Siren (950-1200Hz) & Optical Morse Strobe',
+      'Resident trapped on rooftop / ground floor in flood distress. Activated penetrating 950-1200Hz siren and strobe to direct SDRF rescue boats.',
+      'Locomotor Impaired / Stranded'
+    )
 
     // 1. Acoustic Siren tone at 1000Hz (highly penetrating frequency in rain)
     try {
@@ -273,6 +320,12 @@ export default function DivyangjanLifelineModal({
     const lng = gpsLocation?.longitude?.toFixed(5) || '77.5913'
     const zone = gpsLocation?.nearestZone || 'Yelahanka'
     const address = gpsLocation?.formattedAddress || 'Bengaluru, Karnataka'
+
+    broadcastActivation(
+      'Direct WhatsApp / Cellular GPS Emergency Rescue Beacon',
+      `Emergency rescue beacon broadcast with device coordinates (${lat}, ${lng}) requesting priority hydraulic boat or oxygen ambulance.`,
+      'Emergency Evacuation Dispatch'
+    )
 
     const message = encodeURIComponent(
       `🚨 [SAFEGROUND DIVYANGJAN SOS RESCUE BEACON]\n` +
@@ -770,6 +823,32 @@ export default function DivyangjanLifelineModal({
                           </span>
                         ))}
                       </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                        <span style={{ fontSize: 11, color: '#A7F3D0' }}>📞 {s.phone}</span>
+                        <button
+                          onClick={() => {
+                            playClickSound()
+                            broadcastActivation(
+                              `Wheelchair Accessible Shelter Route: ${s.name}`,
+                              `Mobility impaired resident initiated route navigation to ${s.name} (${s.zone} Zone) with zero stairs and oxygen backup.`,
+                              'Locomotor / Wheelchair Dependent'
+                            )
+                            window.open(`https://maps.google.com/?q=${encodeURIComponent(s.name + ' Bengaluru')}`, '_blank')
+                          }}
+                          style={{
+                            background: 'rgba(16, 185, 129, 0.2)',
+                            border: '1px solid rgba(52, 211, 153, 0.4)',
+                            borderRadius: 6,
+                            padding: '3px 8px',
+                            color: '#FFFFFF',
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Step-Free Route ➔
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -779,6 +858,11 @@ export default function DivyangjanLifelineModal({
               <button
                 onClick={() => {
                   playClickSound()
+                  broadcastActivation(
+                    'Fast-Track Emergency Dispatch for Wheelchair/Bedridden',
+                    'Resident requested emergency priority rescue craft or oxygen-supported ambulance extraction.',
+                    'Wheelchair / Bedridden'
+                  )
                   stopAllAudioAndVisuals()
                   onClose()
                   if (onOpenEmergencyRequest) {

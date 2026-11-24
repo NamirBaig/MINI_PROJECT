@@ -1,10 +1,10 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ShieldCheck, LayoutDashboard, Map, Thermometer,
   CheckSquare, Package, LogOut, ChevronRight,
-  Bot, X, Sparkles, Send, Radio
+  Bot, X, Sparkles, Send, Radio, Pin, PinOff, Menu
 } from 'lucide-react'
 import type { WeatherData } from '../hooks/useWeather'
 import { useAuth } from '../hooks/useAuth'
@@ -35,6 +35,53 @@ export default function Navbar({ user, onSignOut, weather }: NavbarProps) {
   const [advisorMessages, setAdvisorMessages] = useState<Array<{ sender: 'user' | 'bot'; text: string }>>([
     { sender: 'bot', text: 'Namaskara! I am your SafeGround Bengaluru Emergency Response Advisor. Choose a prompt or type below.' }
   ])
+
+  // Hover & Drawer State: only reveal when hovering over the leftmost side
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [isPinned, setIsPinned] = useState(false)
+  const closeTimerRef = useRef<any>(null)
+
+  const handleMouseEnter = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+    setIsExpanded(true)
+  }
+
+  const handleMouseLeave = () => {
+    if (isPinned) return
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
+    closeTimerRef.current = setTimeout(() => {
+      setIsExpanded(false)
+    }, 220)
+  }
+
+  // Global edge-hover listener: any time mouse is within 16px of left edge, slide in!
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (e.clientX <= 16 && !isPinned) {
+        handleMouseEnter()
+      }
+    }
+    const handleToggle = () => {
+      setIsExpanded(prev => !prev)
+    }
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('toggle-sidebar', handleToggle)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('toggle-sidebar', handleToggle)
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
+    }
+  }, [isPinned])
+
+  const handleNavClick = () => {
+    playClickSound()
+    if (!isPinned) {
+      setIsExpanded(false)
+    }
+  }
 
   const isCitizen = currentRole === 'citizen'
   const navItems = [
@@ -87,32 +134,98 @@ export default function Navbar({ user, onSignOut, weather }: NavbarProps) {
 
   return (
     <>
-      {/* ─── Desktop Clean White Sidebar ────────────────────────── */}
-      <aside className="desktop-sidebar"
+      {/* ─── Leftmost Edge Hover Detection Strip ─── */}
+      <div
+        className="leftmost-hover-trigger"
+        onMouseEnter={handleMouseEnter}
         style={{
-          width: '260px',
+          position: 'fixed',
+          left: 0,
+          top: 42,
+          bottom: 0,
+          width: 22,
+          zIndex: 92,
+          display: 'flex',
+          alignItems: 'center',
+          cursor: 'pointer',
+        }}
+        title="Hover leftmost side to view navigation"
+      >
+        {!isExpanded && !isPinned && (
+          <div
+            style={{
+              width: 5,
+              height: 54,
+              background: 'linear-gradient(180deg, #059669 0%, #10B981 100%)',
+              borderRadius: '0 6px 6px 0',
+              opacity: 0.65,
+              boxShadow: '0 0 10px rgba(5, 150, 105, 0.45)',
+              transition: 'all 0.2s ease',
+            }}
+          />
+        )}
+      </div>
+
+      {/* ─── Backdrop overlay when drawer is open and unpinned ─── */}
+      <AnimatePresence>
+        {isExpanded && !isPinned && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setIsExpanded(false)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              top: 42,
+              background: 'rgba(15, 23, 42, 0.12)',
+              backdropFilter: 'blur(2px)',
+              zIndex: 94,
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ─── Desktop Clean White Sidebar Drawer (Hover-Activated) ────────── */}
+      <motion.aside
+        className="desktop-sidebar"
+        initial={false}
+        animate={{
+          x: isExpanded || isPinned ? 0 : -290,
+        }}
+        transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        style={{
+          width: '280px',
           height: 'calc(100vh - 42px)',
-          position: 'sticky',
+          position: 'fixed',
+          left: 0,
           top: '42px',
           background: '#FFFFFF',
           color: '#0F172A',
           display: 'flex',
           flexDirection: 'column',
           borderRight: '1px solid #E2E8F0',
-          boxShadow: '1px 0 3px rgba(0,0,0,0.02)',
-          zIndex: 40,
+          boxShadow: isExpanded || isPinned
+            ? '4px 0 32px rgba(15, 23, 42, 0.12), 1px 0 4px rgba(15, 23, 42, 0.04)'
+            : 'none',
+          zIndex: 95,
+          overflowY: 'auto',
+          overflowX: 'hidden',
         }}
       >
         {/* Brand / Logo */}
-        <div style={{ padding: '20px 20px 16px', borderBottom: '1px solid #E2E8F0' }}>
+        <div style={{ padding: '18px 20px 14px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Link
             to="/"
-            onClick={() => playClickSound()}
+            onClick={handleNavClick}
             style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12 }}
           >
             <div style={{
-              width: 38,
-              height: 38,
+              width: 36,
+              height: 36,
               borderRadius: 10,
               background: '#059669',
               display: 'flex',
@@ -121,17 +234,43 @@ export default function Navbar({ user, onSignOut, weather }: NavbarProps) {
               flexShrink: 0,
               boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
             }}>
-              <ShieldCheck size={22} color="#FFFFFF" strokeWidth={2.3} />
+              <ShieldCheck size={20} color="#FFFFFF" strokeWidth={2.3} />
             </div>
             <div>
-              <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: -0.3, color: '#0F172A', lineHeight: 1.1 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: -0.3, color: '#0F172A', lineHeight: 1.1 }}>
                 SafeGround
               </div>
-              <div style={{ fontSize: 10, color: '#059669', letterSpacing: 0.5, marginTop: 3, fontWeight: 600 }}>
+              <div style={{ fontSize: 9.5, color: '#059669', letterSpacing: 0.5, marginTop: 3, fontWeight: 600 }}>
                 BENGALURU RESILIENCE
               </div>
             </div>
           </Link>
+
+          {/* Pin toggle button */}
+          <motion.button
+            whileHover={{ scale: 1.08, background: '#F1F5F9' }}
+            whileTap={{ scale: 0.94 }}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              playClickSound()
+              setIsPinned(p => !p)
+            }}
+            title={isPinned ? 'Unpin Sidebar (Auto-hide on leave)' : 'Pin Sidebar (Lock open)'}
+            style={{
+              background: isPinned ? '#ECFDF5' : 'transparent',
+              border: isPinned ? '1px solid #A7F3D0' : '1px solid transparent',
+              borderRadius: 6,
+              padding: '5px',
+              cursor: 'pointer',
+              color: isPinned ? '#059669' : '#94A3B8',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {isPinned ? <Pin size={14} /> : <PinOff size={14} />}
+          </motion.button>
         </div>
 
         {/* Live Weather Indicator Card */}
@@ -189,7 +328,7 @@ export default function Navbar({ user, onSignOut, weather }: NavbarProps) {
               <Link
                 to={path}
                 key={path}
-                onClick={() => playClickSound()}
+                onClick={handleNavClick}
                 style={{ textDecoration: 'none' }}
               >
                 <motion.div
@@ -375,7 +514,7 @@ export default function Navbar({ user, onSignOut, weather }: NavbarProps) {
             <LogOut size={14} />
           </motion.button>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* ─── Response Advisor Modal ─────────────────────────── */}
       <AnimatePresence>
