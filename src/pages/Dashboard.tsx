@@ -35,10 +35,10 @@ interface DashboardProps {
 }
 
 const SEVERITY_CONFIG: Record<string, { color: string; bg: string; border: string }> = {
-  LOW: { color: '#10B981', bg: 'rgba(16, 185, 129, 0.1)', border: 'rgba(16, 185, 129, 0.3)' },
-  MODERATE: { color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.1)', border: 'rgba(245, 158, 11, 0.3)' },
-  HIGH: { color: '#EF4444', bg: 'rgba(239, 68, 68, 0.1)', border: 'rgba(239, 68, 68, 0.3)' },
-  CRITICAL: { color: '#DC2626', bg: 'rgba(220, 38, 38, 0.15)', border: 'rgba(220, 38, 38, 0.4)' },
+  LOW: { color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
+  MODERATE: { color: '#B45309', bg: '#FEF3C7', border: '#FDE68A' },
+  HIGH: { color: '#DC2626', bg: '#FEE2E2', border: '#FECACA' },
+  CRITICAL: { color: '#991B1B', bg: '#FEE2E2', border: '#FECACA' },
 }
 
 // Role-specific live alerts
@@ -443,9 +443,9 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               borderRadius: 20,
               fontSize: 12,
               fontWeight: 700,
-              background: isAuthority ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-              color: isAuthority ? '#F87171' : '#34D399',
-              border: `1px solid ${isAuthority ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`,
+              background: isAuthority ? '#FEE2E2' : '#ECFDF5',
+              color: isAuthority ? '#DC2626' : '#059669',
+              border: `1px solid ${isAuthority ? '#FECACA' : '#A7F3D0'}`,
             }}>
               <ShieldCheck size={14} /> {userRole}
             </span>
@@ -457,9 +457,9 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               borderRadius: 20,
               fontSize: 12,
               fontWeight: 600,
-              background: 'rgba(255, 255, 255, 0.05)',
-              color: 'var(--tx-dim)',
-              border: '1px solid var(--border-glass)',
+              background: '#F1F5F9',
+              color: 'var(--tx-muted)',
+              border: '1px solid #E2E8F0',
             }}>
               <MapPin size={12} /> Greater Bengaluru (BBMP)
             </span>
@@ -493,22 +493,23 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              background: 'var(--surf)',
+              background: '#FFFFFF',
               padding: '8px 16px',
               borderRadius: 30,
-              border: '1px solid var(--border-glass)',
+              border: '1px solid #E2E8F0',
               color: 'var(--tx)',
               cursor: 'pointer',
               fontSize: 13,
               fontWeight: 600,
+              boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
             }}
           >
             <span style={{
               width: 8,
               height: 8,
               borderRadius: '50%',
-              background: '#34D399',
-              boxShadow: '0 0 10px #34D399',
+              background: '#059669',
+              boxShadow: '0 0 8px rgba(5, 150, 105, 0.4)',
               display: 'inline-block',
             }} />
             <span>KSNDMC & Open-Meteo Live</span>
@@ -519,7 +520,7 @@ export default function Dashboard({ weatherData }: DashboardProps) {
 
       {/* ─── ROLE-SPECIFIC INTERACTIVE OPERATIONS COCKPIT ──────── */}
       <div>
-        <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--pri-neon)', marginBottom: 8, letterSpacing: 0.6, textTransform: 'uppercase' }}>
+        <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--pri)', marginBottom: 8, letterSpacing: 0.6, textTransform: 'uppercase' }}>
           {isAuthority ? 'AUTHORITY OPERATIONS: UNIFIED BENGALURU DISASTER COMMAND' : 'RESIDENT EMERGENCY COCKPIT'}
         </div>
 
@@ -531,17 +532,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={triggerSosBroadcast}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.05) 100%)',
-                border: '1px solid rgba(239, 68, 68, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #FECACA', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(220, 38, 38, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(239, 68, 68, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#EF4444', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
                 <AlertOctagon size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#EF4444' }}>SOS Emergency Beacon</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Transmit flood distress to 1533</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#DC2626' }}>SOS Emergency Beacon</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Transmit flood distress to 1533</div>
               </div>
             </motion.button>
 
@@ -550,17 +551,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playClickSound(); setReportModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.05) 100%)',
-                border: '1px solid rgba(59, 130, 246, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #BFDBFE', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(37, 99, 235, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(59, 130, 246, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#60A5FA', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', flexShrink: 0 }}>
                 <Waves size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#60A5FA' }}>Report Waterlogging</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Crowdsource localized flood depth</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#2563EB' }}>Report Waterlogging</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Crowdsource localized flood depth</div>
               </div>
             </motion.button>
 
@@ -569,17 +570,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playClickSound(); setUnderpassDrawerOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.05) 100%)',
-                border: '1px solid rgba(16, 185, 129, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #A7F3D0', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(5, 150, 105, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(16, 185, 129, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#34D399', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', flexShrink: 0 }}>
                 <Compass size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#34D399' }}>Commuter Underpass Radar</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Live status of Silk Board & Hebbal</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#047857' }}>Commuter Underpass Radar</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Live status of Silk Board & Hebbal</div>
               </div>
             </motion.button>
 
@@ -588,17 +589,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playClickSound(); setGobagModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.05) 100%)',
-                border: '1px solid rgba(245, 158, 11, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #FDE68A', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(217, 119, 6, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(245, 158, 11, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FBBF24', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706', flexShrink: 0 }}>
                 <CheckSquare size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#FBBF24' }}>Family Go-Bag Checklist</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Check emergency kit readiness</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#B45309' }}>Family Go-Bag Checklist</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Check emergency kit readiness</div>
               </div>
             </motion.button>
 
@@ -607,17 +608,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playAlertSound(); setEmergencyModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.18) 0%, rgba(219, 39, 119, 0.06) 100%)',
-                border: '1px solid rgba(236, 72, 153, 0.4)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #FBCFE8', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(219, 39, 119, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(236, 72, 153, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F472B6', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FCE7F3', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DB2777', flexShrink: 0 }}>
                 <Building2 size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#F472B6' }}>Request Beds & Relief</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>ICU/Oxygen beds, water, boats</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#BE185D' }}>Request Beds & Relief</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>ICU/Oxygen beds, water, boats</div>
               </div>
             </motion.button>
 
@@ -626,18 +627,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playClickSound(); setDonationModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 150, 105, 0.08) 100%)',
-                border: '1px solid rgba(52, 211, 153, 0.45)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 4px 15px rgba(16, 185, 129, 0.15)',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #A7F3D0', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(5, 150, 105, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', flexShrink: 0 }}>
-                <HeartPulse size={20} color="#FFFFFF" />
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', flexShrink: 0 }}>
+                <HeartPulse size={20} color="#059669" />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 900, color: '#34D399' }}>Contribute to Disaster Relief</div>
-                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.8)' }}>Max ₹10 Lakh • 80G Tax Exemption</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#047857' }}>Contribute to Disaster Relief</div>
+                <div style={{ fontSize: 11, color: '#64748B' }}>80G Tax Exemption Certified</div>
               </div>
             </motion.button>
           </div>
@@ -658,17 +658,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playAlertSound(); setBoatModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.05) 100%)',
-                border: '1px solid rgba(239, 68, 68, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #FECACA', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(220, 38, 38, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(239, 68, 68, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#EF4444', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
                 <LifeBuoy size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#EF4444' }}>Dispatch NDRF Boats</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Deploy motorized rescue craft</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#DC2626' }}>Dispatch NDRF Boats</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Deploy motorized rescue craft</div>
               </div>
             </motion.button>
 
@@ -677,17 +677,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playClickSound(); setPumpModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.05) 100%)',
-                border: '1px solid rgba(59, 130, 246, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #BFDBFE', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(37, 99, 235, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(59, 130, 246, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#60A5FA', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', flexShrink: 0 }}>
                 <Truck size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#60A5FA' }}>Deploy 500 GPM Pump</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Dewater flooded underpasses</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#2563EB' }}>Deploy 500 GPM Pump</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Dewater flooded underpasses</div>
               </div>
             </motion.button>
 
@@ -696,17 +696,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playClickSound(); setSluiceModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(14, 116, 144, 0.05) 100%)',
-                border: '1px solid rgba(6, 182, 212, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #BAE6FD', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(2, 132, 199, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(6, 182, 212, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#67E8F9', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284C7', flexShrink: 0 }}>
                 <Waves size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#67E8F9' }}>Authorize Sluice Release</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Amanikere & Bellandur buffer</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0369A1' }}>Authorize Sluice Release</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Amanikere & Bellandur buffer</div>
               </div>
             </motion.button>
 
@@ -715,17 +715,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playAlertSound(); setBulletinModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.05) 100%)',
-                border: '1px solid rgba(239, 68, 68, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #FECACA', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(220, 38, 38, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(239, 68, 68, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#EF4444', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
                 <Radio size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#EF4444' }}>Broadcast State Red Alert</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Issue official hydro bulletin</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#DC2626' }}>Broadcast Flood Advisory</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Issue official citizen alert</div>
               </div>
             </motion.button>
 
@@ -734,17 +734,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playClickSound(); setShelterModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.05) 100%)',
-                border: '1px solid rgba(16, 185, 129, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #A7F3D0', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(5, 150, 105, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(16, 185, 129, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#34D399', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', flexShrink: 0 }}>
                 <Building2 size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#34D399' }}>Activate Relief Shelter</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Open BBMP Community Halls</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#047857' }}>Activate Relief Shelter</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Open BBMP Community Halls</div>
               </div>
             </motion.button>
 
@@ -753,17 +753,17 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               whileTap={{ scale: 0.98 }}
               onClick={() => { playAlertSound(); setTrafficModalOpen(true); }}
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 14,
-                background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.05) 100%)',
-                border: '1px solid rgba(245, 158, 11, 0.35)', color: '#FFFFFF', cursor: 'pointer', textAlign: 'left',
+                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
+                background: '#FFFFFF', border: '1px solid #FDE68A', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 1px 3px rgba(217, 119, 6, 0.08)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(245, 158, 11, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FBBF24', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706', flexShrink: 0 }}>
                 <ShieldAlert size={22} />
               </div>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#FBBF24' }}>Order Traffic Barricade</div>
-                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>Divert flooded traffic lines</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#B45309' }}>Order Traffic Barricade</div>
+                <div style={{ fontSize: 11.5, color: '#64748B' }}>Divert flooded traffic lines</div>
               </div>
             </motion.button>
           </div>
@@ -778,13 +778,13 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: 12,
-              background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%)',
-              border: '1px solid rgba(239, 68, 68, 0.35)',
+              background: 'linear-gradient(135deg, #FEF2F2 0%, #F0FDF4 100%)',
+              border: '1px solid #FECACA',
               borderRadius: 14,
-              padding: '12px 18px',
+              padding: '14px 18px',
             }}>
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#FFFFFF' }}>
+                <div style={{ fontSize: 13.5, fontWeight: 800, color: '#991B1B' }}>
                   🚨 Real-time Bengaluru Ward Requirement & Severity Radar
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--tx-muted)' }}>
@@ -818,7 +818,7 @@ export default function Dashboard({ weatherData }: DashboardProps) {
         {/* CITIZEN METRIC CARDS */}
         {currentRole === 'citizen' && (
           <>
-            <SpotlightCard className="bento-card" spotlightColor="rgba(16, 185, 129, 0.22)">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(5, 150, 105, 0.12)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>City Flood Risk</span>
                 <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: riskMeta.color, background: riskMeta.bg, border: `1px solid ${riskMeta.border}` }}>
@@ -828,46 +828,46 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               <div style={{ fontSize: 34, fontWeight: 800, color: 'var(--tx)', lineHeight: 1 }}>
                 <CountUp to={overallRisk} duration={1.5} /><span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/100</span>
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: '#34D399', fontWeight: 600 }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: '#059669', fontWeight: 600 }}>
                 Roads and storm canals flowing normally
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="bento-card" spotlightColor="rgba(56, 189, 248, 0.2)">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(2, 132, 199, 0.12)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Today's Rainfall</span>
-                <Droplets size={18} color="#34D399" />
+                <Droplets size={18} color="#059669" />
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: 'var(--tx)', lineHeight: 1 }}>
                 <CountUp to={weatherData.rainfall24h} decimals={1} duration={1.6} /><span style={{ fontSize: 16, color: 'var(--tx-muted)' }}> mm</span>
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-muted)' }}>
                 Normal seasonal rain. No cloudburst alert.
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="bento-card" spotlightColor="rgba(245, 158, 11, 0.2)">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(217, 119, 6, 0.12)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Underpasses on Watch</span>
-                <Compass size={18} color="#F59E0B" />
+                <Compass size={18} color="#D97706" />
               </div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: '#F59E0B', lineHeight: 1 }}>
+              <div style={{ fontSize: 34, fontWeight: 800, color: '#D97706', lineHeight: 1 }}>
                 <CountUp to={3} duration={1.2} /> <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>Spots</span>
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-muted)' }}>
                 Silk Board, Marathahalli, Hebbal (Passable)
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="bento-card" spotlightColor="rgba(16, 185, 129, 0.2)">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(5, 150, 105, 0.12)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>24x7 Helpline</span>
-                <PhoneCall size={18} color="#34D399" />
+                <PhoneCall size={18} color="#059669" />
               </div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: '#34D399', lineHeight: 1 }}>
+              <div style={{ fontSize: 34, fontWeight: 800, color: '#059669', lineHeight: 1 }}>
                 1533
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-muted)' }}>
                 BBMP Disaster Control Room (Toll-Free)
               </div>
             </SpotlightCard>
@@ -877,60 +877,60 @@ export default function Dashboard({ weatherData }: DashboardProps) {
         {/* UNIFIED AUTHORITY COMMAND METRIC CARDS */}
         {isAuthority && (
           <>
-            <SpotlightCard className="bento-card" spotlightColor="rgba(16, 185, 129, 0.2)">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(5, 150, 105, 0.12)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>AWS Telemetry Grid</span>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#34D399', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#059669', background: '#ECFDF5', border: '1px solid #A7F3D0' }}>
                   100% ONLINE
                 </span>
               </div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: '#34D399', lineHeight: 1 }}>
+              <div style={{ fontSize: 34, fontWeight: 800, color: '#059669', lineHeight: 1 }}>
                 <CountUp to={842} duration={1.6} /><span style={{ fontSize: 16, color: 'var(--tx-muted)' }}> / 842</span>
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-muted)' }}>
                 Automated rain gauge telemetry stations active
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="bento-card" spotlightColor="rgba(56, 189, 248, 0.2)">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(2, 132, 199, 0.12)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>NDRF Rescue Fleet</span>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#34D399', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#059669', background: '#ECFDF5', border: '1px solid #A7F3D0' }}>
                   READY
                 </span>
               </div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: '#34D399', lineHeight: 1 }}>
+              <div style={{ fontSize: 34, fontWeight: 800, color: '#059669', lineHeight: 1 }}>
                 <CountUp to={18} duration={1.4} /> <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/ 28 Boats</span>
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-muted)' }}>
                 Pre-positioned: Kendriya Vihar, EcoSpace & Hebbal
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="bento-card" spotlightColor="rgba(245, 158, 11, 0.2)">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(217, 119, 6, 0.12)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Lake Holding Buffer</span>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#F59E0B', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#D97706', background: '#FEF3C7', border: '1px solid #FDE68A' }}>
                   BUFFER WATCH
                 </span>
               </div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: '#F59E0B', lineHeight: 1 }}>
+              <div style={{ fontSize: 34, fontWeight: 800, color: '#D97706', lineHeight: 1 }}>
                 <CountUp to={81.4} decimals={1} duration={1.6} /><span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>% Full</span>
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-muted)' }}>
                 Bellandur: 82% • Amanikere: 94% • Varthur: 79%
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="bento-card" spotlightColor="rgba(96, 165, 250, 0.2)">
+            <SpotlightCard className="bento-card" spotlightColor="rgba(37, 99, 235, 0.12)">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Dewatering & Logistics</span>
-                <Truck size={18} color="#60A5FA" />
+                <Truck size={18} color="#2563EB" />
               </div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: '#60A5FA', lineHeight: 1 }}>
+              <div style={{ fontSize: 34, fontWeight: 800, color: '#2563EB', lineHeight: 1 }}>
                 <CountUp to={46} duration={1.5} /> <span style={{ fontSize: 16, color: 'var(--tx-muted)' }}>/ 64 Active</span>
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-muted)' }}>
                 500 GPM submersible units pumping underpasses & 12 shelters active
               </div>
             </SpotlightCard>
@@ -938,14 +938,14 @@ export default function Dashboard({ weatherData }: DashboardProps) {
             <div className="bento-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--tx-muted)', textTransform: 'uppercase' }}>Disaster Relief Fund</span>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#EC4899', background: 'rgba(236, 72, 153, 0.15)', border: '1px solid rgba(236, 72, 153, 0.3)' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, color: '#BE185D', background: '#FCE7F3', border: '1px solid #FBCFE8' }}>
                   80G ACTIVE
                 </span>
               </div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: '#34D399', lineHeight: 1 }}>
+              <div style={{ fontSize: 34, fontWeight: 800, color: '#059669', lineHeight: 1 }}>
                 ₹{reliefTotals.totalAmount >= 100000 ? `${(reliefTotals.totalAmount / 100000).toFixed(2)}L` : reliefTotals.totalAmount.toLocaleString('en-IN')}
               </div>
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-dim)' }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--tx-muted)' }}>
                 {reliefTotals.totalTransactions} verified citizen donations (Total: ₹{reliefTotals.totalAmount.toLocaleString('en-IN')})
               </div>
             </div>
@@ -978,13 +978,13 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                   setExpandedAlert(isExpanded ? null : alert.id)
                 }}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: `1px solid ${isExpanded ? meta.color : 'rgba(255, 255, 255, 0.08)'}`,
+                  background: '#FFFFFF',
+                  border: `1px solid ${isExpanded ? meta.color : '#E2E8F0'}`,
                   borderRadius: 12,
                   padding: '16px 18px',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
-                  boxShadow: isExpanded ? `0 0 20px ${meta.bg}` : 'none',
+                  boxShadow: isExpanded ? `0 4px 16px ${meta.bg}` : '0 1px 3px rgba(0,0,0,0.03)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -1016,7 +1016,7 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                         <Radio size={11} /> OFFICIAL DIRECTIVE
                       </span>
                     )}
-                    <span style={{ fontSize: 14.5, fontWeight: 700, color: '#FFFFFF' }}>
+                    <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--tx)' }}>
                       {alert.title}
                     </span>
                   </div>
@@ -1033,19 +1033,19 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.08)' }}
+                      style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #E2E8F0' }}
                     >
-                      <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, marginBottom: 12 }}>
+                      <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.6, marginBottom: 12 }}>
                         {alert.detail}
                       </div>
 
                       <div style={{
-                        background: 'rgba(16, 185, 129, 0.08)',
-                        border: '1px solid rgba(16, 185, 129, 0.2)',
+                        background: '#ECFDF5',
+                        border: '1px solid #A7F3D0',
                         padding: '10px 14px',
                         borderRadius: 8,
                         fontSize: 13,
-                        color: 'var(--pri-neon)',
+                        color: '#065F46',
                         fontWeight: 600,
                         marginBottom: 14,
                       }}>
@@ -1060,8 +1060,8 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                             padding: '8px 16px',
                             borderRadius: 8,
                             border: 'none',
-                            background: isAck ? 'rgba(255,255,255,0.1)' : 'var(--pri)',
-                            color: isAck ? 'rgba(255,255,255,0.4)' : '#030604',
+                            background: isAck ? '#F1F5F9' : '#059669',
+                            color: isAck ? '#94A3B8' : '#FFFFFF',
                             fontSize: 12,
                             fontWeight: 700,
                             cursor: isAck ? 'default' : 'pointer',
@@ -1079,9 +1079,9 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                           style={{
                             padding: '8px 16px',
                             borderRadius: 8,
-                            border: '1px solid rgba(255,255,255,0.15)',
-                            background: 'transparent',
-                            color: '#FFFFFF',
+                            border: '1px solid #CBD5E1',
+                            background: '#FFFFFF',
+                            color: '#0F172A',
                             fontSize: 12,
                             fontWeight: 600,
                             cursor: 'pointer',

@@ -118,24 +118,25 @@ export default function YelahankaHub() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 5,
-              background: 'rgba(16, 185, 129, 0.2)',
-              color: '#34D399',
+              background: '#ECFDF5',
+              color: '#059669',
               padding: '3px 10px',
               borderRadius: 20,
               fontSize: 11,
               fontWeight: 800,
+              border: '1px solid #A7F3D0',
             }}>
               <MapPin size={13} /> NORTH BENGALURU
             </span>
-            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>
+            <span style={{ fontSize: 12, color: 'var(--tx-muted)' }}>
               Yelahanka Zone · Ward 01 to 04
             </span>
           </div>
 
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: '#FFFFFF', margin: '0 0 6px' }}>
+          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--tx)', margin: '0 0 6px' }}>
             Yelahanka Flood Hub
           </h1>
-          <p style={{ margin: 0, fontSize: 14, color: 'rgba(255, 255, 255, 0.75)', maxWidth: 640 }}>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--tx-muted)', maxWidth: 640 }}>
             Live water levels, flood depth simulator for Kendriya Vihar, and emergency relief contacts.
           </p>
         </div>
@@ -152,14 +153,15 @@ export default function YelahankaHub() {
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            background: 'rgba(245, 158, 11, 0.15)',
-            border: '1px solid rgba(245, 158, 11, 0.4)',
-            color: '#FBBF24',
+            background: '#FEF3C7',
+            border: '1px solid #FDE68A',
+            color: '#D97706',
             padding: '10px 16px',
             borderRadius: 10,
             cursor: 'pointer',
             fontWeight: 700,
             fontSize: 13,
+            boxShadow: '0 1px 2px rgba(217, 119, 6, 0.08)',
           }}
         >
           <PhoneCall size={16} />
@@ -169,8 +171,8 @@ export default function YelahankaHub() {
 
       {/* ─── Role Authority Action Banner ─────────────────────── */}
       <div style={{
-        background: isAuthority ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)',
-        border: isAuthority ? '1px solid rgba(239, 68, 68, 0.35)' : '1px solid rgba(16, 185, 129, 0.35)',
+        background: isAuthority ? '#FEF2F2' : '#F0FDF4',
+        border: isAuthority ? '1px solid #FECACA' : '1px solid #A7F3D0',
         borderRadius: 14,
         padding: '14px 18px',
         display: 'flex',
@@ -180,12 +182,12 @@ export default function YelahankaHub() {
         gap: 12,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ShieldCheck size={20} color={isAuthority ? '#EF4444' : '#34D399'} />
+          <ShieldCheck size={20} color={isAuthority ? '#DC2626' : '#059669'} />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 800, color: '#FFFFFF' }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: isAuthority ? '#991B1B' : '#065F46' }}>
               {isAuthority ? 'Disaster Authority Command Mode: Amanikere Sluice & NDRF Deployment' : 'Resident Protection Mode: Kendriya Vihar Safety & Evacuation'}
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--tx-muted)' }}>
+            <div style={{ fontSize: 11.5, color: isAuthority ? '#B91C1C' : '#047857' }}>
               {isAuthority ? 'Execute coordinated sluice discharge and dispatch NDRF inflatable boats & submersible pumps' : 'Live household water simulator to check basement parking and flat safety'}
             </div>
           </div>
@@ -218,26 +220,26 @@ export default function YelahankaHub() {
       }}>
         <div className="bento-card" style={{ padding: 18 }}>
           <div style={{ fontSize: 12, color: 'var(--tx-muted)', fontWeight: 600 }}>TODAY'S RAINFALL</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#FFFFFF', marginTop: 4 }}>32 mm</div>
-          <div style={{ fontSize: 12, color: '#34D399', marginTop: 4 }}>Light to moderate rain</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--tx)', marginTop: 4 }}>32 mm</div>
+          <div style={{ fontSize: 12, color: '#059669', marginTop: 4 }}>Light to moderate rain</div>
         </div>
 
         <div className="bento-card" style={{ padding: 18 }}>
           <div style={{ fontSize: 12, color: 'var(--tx-muted)', fontWeight: 600 }}>AMANIKERE LAKE</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#10B981', marginTop: 4 }}>68% Full</div>
-          <div style={{ fontSize: 12, color: 'var(--tx-dim)', marginTop: 4 }}>Safe buffer remaining</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: '#059669', marginTop: 4 }}>68% Full</div>
+          <div style={{ fontSize: 12, color: 'var(--tx-muted)', marginTop: 4 }}>Safe buffer remaining</div>
         </div>
 
         <div className="bento-card" style={{ padding: 18 }}>
           <div style={{ fontSize: 12, color: 'var(--tx-muted)', fontWeight: 600 }}>KENDRIYA VIHAR</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#34D399', marginTop: 4 }}>All Clear</div>
-          <div style={{ fontSize: 12, color: 'var(--tx-dim)', marginTop: 4 }}>Basements dry, roads open</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: '#059669', marginTop: 4 }}>All Clear</div>
+          <div style={{ fontSize: 12, color: 'var(--tx-muted)', marginTop: 4 }}>Basements dry, roads open</div>
         </div>
 
         <div className="bento-card" style={{ padding: 18 }}>
           <div style={{ fontSize: 12, color: 'var(--tx-muted)', fontWeight: 600 }}>RESCUE BOATS READY</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#FBBF24', marginTop: 4 }}>6 Boats</div>
-          <div style={{ fontSize: 12, color: 'var(--tx-dim)', marginTop: 4 }}>Stationed at Fire Station</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: '#D97706', marginTop: 4 }}>6 Boats</div>
+          <div style={{ fontSize: 12, color: 'var(--tx-muted)', marginTop: 4 }}>Stationed at Fire Station</div>
         </div>
       </div>
 
@@ -245,7 +247,7 @@ export default function YelahankaHub() {
       <div style={{
         display: 'flex',
         gap: 8,
-        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        borderBottom: '1px solid #E2E8F0',
         paddingBottom: 10,
       }}>
         <button
@@ -260,8 +262,8 @@ export default function YelahankaHub() {
             padding: '10px 18px',
             borderRadius: 8,
             border: 'none',
-            background: activeTab === 'simulator' ? 'rgba(16, 185, 129, 0.2)' : 'transparent',
-            color: activeTab === 'simulator' ? '#34D399' : 'rgba(255, 255, 255, 0.65)',
+            background: activeTab === 'simulator' ? '#ECFDF5' : 'transparent',
+            color: activeTab === 'simulator' ? '#059669' : 'var(--tx-muted)',
             fontWeight: 700,
             fontSize: 14,
             cursor: 'pointer',
@@ -282,8 +284,8 @@ export default function YelahankaHub() {
             padding: '10px 18px',
             borderRadius: 8,
             border: 'none',
-            background: activeTab === 'lakes' ? 'rgba(16, 185, 129, 0.2)' : 'transparent',
-            color: activeTab === 'lakes' ? '#34D399' : 'rgba(255, 255, 255, 0.65)',
+            background: activeTab === 'lakes' ? '#ECFDF5' : 'transparent',
+            color: activeTab === 'lakes' ? '#059669' : 'var(--tx-muted)',
             fontWeight: 700,
             fontSize: 14,
             cursor: 'pointer',
@@ -299,7 +301,7 @@ export default function YelahankaHub() {
           <div className="bento-card" style={{ padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <h3 style={{ margin: '0 0 4px', fontSize: 18, fontWeight: 700, color: '#FFFFFF' }}>
+                <h3 style={{ margin: '0 0 4px', fontSize: 18, fontWeight: 700, color: 'var(--tx)' }}>
                   Simulate Water Depth at Kendriya Vihar
                 </h3>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--tx-muted)' }}>
@@ -331,7 +333,7 @@ export default function YelahankaHub() {
                 style={{ width: '100%', accentColor: impact.color, cursor: 'pointer', height: 8 }}
               />
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: 600 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 11, color: 'var(--tx-muted)', fontWeight: 600 }}>
                 <span>0 cm (Safe)</span>
                 <span>40 cm (Knee Deep)</span>
                 <span>80 cm (Waist Deep)</span>
@@ -347,38 +349,38 @@ export default function YelahankaHub() {
               gap: 14,
               marginTop: 24,
             }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
                 <div style={{ fontSize: 11, color: 'var(--tx-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
                   🏠 Impact on Homes
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginTop: 6, lineHeight: 1.4 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx)', marginTop: 6, lineHeight: 1.4 }}>
                   {impact.homes}
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
                 <div style={{ fontSize: 11, color: 'var(--tx-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
                   🚗 Parked Vehicles
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginTop: 6, lineHeight: 1.4 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx)', marginTop: 6, lineHeight: 1.4 }}>
                   {impact.vehicles}
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ background: '#F8FAFC', padding: 14, borderRadius: 10, border: '1px solid #E2E8F0' }}>
                 <div style={{ fontSize: 11, color: 'var(--tx-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
                   ⚡ Electricity & Water
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginTop: 6, lineHeight: 1.4 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx)', marginTop: 6, lineHeight: 1.4 }}>
                   {impact.power}
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: 14, borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)' }}>
-                <div style={{ fontSize: 11, color: 'var(--tx-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+              <div style={{ background: '#ECFDF5', padding: 14, borderRadius: 10, border: '1px solid #A7F3D0' }}>
+                <div style={{ fontSize: 11, color: '#065F46', fontWeight: 700, textTransform: 'uppercase' }}>
                   🚨 Recommended Action
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#34D399', marginTop: 6, lineHeight: 1.4 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#047857', marginTop: 6, lineHeight: 1.4 }}>
                   {impact.action}
                 </div>
               </div>
@@ -405,10 +407,10 @@ export default function YelahankaHub() {
             >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <h4 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{spot.name}</h4>
+                  <h4 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--tx)' }}>{spot.name}</h4>
                   <span style={{ fontSize: 11, color: 'var(--tx-muted)' }}>({spot.type})</span>
                 </div>
-                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--tx-muted)' }}>
                   {spot.note}
                 </p>
               </div>
@@ -419,8 +421,8 @@ export default function YelahankaHub() {
                 fontSize: 12,
                 fontWeight: 700,
                 color: spot.color,
-                background: 'rgba(16, 185, 129, 0.15)',
-                border: `1px solid ${spot.color}50`,
+                background: `${spot.color}15`,
+                border: `1px solid ${spot.color}40`,
               }}>
                 {spot.status}
               </span>

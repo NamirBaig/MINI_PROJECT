@@ -160,16 +160,16 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
                 fontWeight: 800,
                 padding: '3px 8px',
                 borderRadius: 14,
-                background: 'rgba(245, 158, 11, 0.2)',
-                color: '#FBBF24',
-                border: '1px solid rgba(245, 158, 11, 0.45)',
+                background: '#FEF3C7',
+                color: '#D97706',
+                border: '1px solid #FDE68A',
               }}>
                 {pendingCount} Pending Triage
               </span>
             )}
           </div>
 
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#FFFFFF' }}>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: 'var(--tx)' }}>
             Hospital Bed Allocation & Live Transport Dispatch
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--tx-muted)' }}>
@@ -205,25 +205,25 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
               value={selectedEmailFilter}
               onChange={e => setSelectedEmailFilter(e.target.value)}
               style={{
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(16, 185, 129, 0.4)',
+                background: '#FFFFFF',
+                border: '1px solid #CBD5E1',
                 borderRadius: 8,
                 padding: '4px 8px',
-                color: '#34D399',
+                color: '#0F172A',
                 fontSize: 11,
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
             >
-              <option value="AUTO" style={{ background: '#0C1A14', color: '#fff' }}>
+              <option value="AUTO">
                 Active Session ({activeEmailDisplay})
               </option>
               {knownEmails.map(em => (
-                <option key={em} value={em} style={{ background: '#0C1A14', color: '#fff' }}>
+                <option key={em} value={em}>
                   {em}
                 </option>
               ))}
-              <option value="ALL" style={{ background: '#0C1A14', color: '#fff' }}>
+              <option value="ALL">
                 All Requested Items (Audit View)
               </option>
             </select>
@@ -236,7 +236,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
       <div style={{
         display: 'flex',
         gap: 8,
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        borderBottom: '1px solid #E2E8F0',
         paddingBottom: 10,
         marginBottom: 16,
       }}>
@@ -248,9 +248,9 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
             gap: 7,
             padding: '8px 16px',
             borderRadius: 8,
-            border: activeTab === 'live' ? '1px solid #10B981' : '1px solid transparent',
-            background: activeTab === 'live' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(255, 255, 255, 0.03)',
-            color: activeTab === 'live' ? '#34D399' : 'rgba(255, 255, 255, 0.7)',
+            border: activeTab === 'live' ? '1px solid #059669' : '1px solid #E2E8F0',
+            background: activeTab === 'live' ? '#ECFDF5' : '#FFFFFF',
+            color: activeTab === 'live' ? '#059669' : 'var(--tx-muted)',
             fontSize: 12.5,
             fontWeight: 800,
             cursor: 'pointer',
@@ -258,7 +258,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
           }}
         >
           <Truck size={15} />
-          <span>Active Live Tracking ({activeRequests.length})</span>
+          <span>Active Tracking ({activeRequests.length})</span>
         </button>
 
         <button
@@ -269,9 +269,9 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
             gap: 7,
             padding: '8px 16px',
             borderRadius: 8,
-            border: activeTab === 'history' ? '1px solid #10B981' : '1px solid transparent',
-            background: activeTab === 'history' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(255, 255, 255, 0.03)',
-            color: activeTab === 'history' ? '#34D399' : 'rgba(255, 255, 255, 0.7)',
+            border: activeTab === 'history' ? '1px solid #059669' : '1px solid #E2E8F0',
+            background: activeTab === 'history' ? '#ECFDF5' : '#FFFFFF',
+            color: activeTab === 'history' ? '#059669' : 'var(--tx-muted)',
             fontSize: 12.5,
             fontWeight: 800,
             cursor: 'pointer',
@@ -288,12 +288,12 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
         <div style={{
           textAlign: 'center',
           padding: '40px 20px',
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px dashed rgba(255, 255, 255, 0.1)',
+          background: '#F8FAFC',
+          border: '1px dashed #CBD5E1',
           borderRadius: 14,
         }}>
-          <Bed size={34} color="rgba(255, 255, 255, 0.3)" style={{ margin: '0 auto 12px' }} />
-          <h3 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>
+          <Bed size={34} color="#94A3B8" style={{ margin: '0 auto 12px' }} />
+          <h3 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700, color: 'var(--tx)' }}>
             No Emergency Requests on Record for {activeEmailDisplay}
           </h3>
           <p style={{ margin: '0 auto 18px', maxWidth: 460, fontSize: 13, color: 'var(--tx-muted)' }}>
@@ -306,9 +306,9 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
             style={{
               padding: '10px 20px',
               borderRadius: 8,
-              background: 'rgba(16, 185, 129, 0.2)',
-              border: '1px solid rgba(16, 185, 129, 0.45)',
-              color: '#34D399',
+              background: '#ECFDF5',
+              border: '1px solid #A7F3D0',
+              color: '#059669',
               fontSize: 13,
               fontWeight: 800,
               cursor: 'pointer',
@@ -332,18 +332,18 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
                 layout
                 style={{
                   background: isApproved
-                    ? 'linear-gradient(145deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 16, 11, 0.85) 100%)'
+                    ? '#F0FDF4'
                     : isDenied
-                    ? 'linear-gradient(145deg, rgba(239, 68, 68, 0.1) 0%, rgba(16, 8, 8, 0.85) 100%)'
-                    : 'linear-gradient(145deg, rgba(245, 158, 11, 0.08) 0%, rgba(14, 12, 6, 0.85) 100%)',
+                    ? '#FEF2F2'
+                    : '#FFFBEB',
                   border: isApproved
-                    ? '1.5px solid #10B981'
+                    ? '1.5px solid #059669'
                     : isDenied
-                    ? '1.5px solid rgba(239, 68, 68, 0.5)'
-                    : '1.5px solid rgba(245, 158, 11, 0.45)',
+                    ? '1.5px solid #DC2626'
+                    : '1.5px solid #D97706',
                   borderRadius: 16,
                   padding: '20px 22px',
-                  boxShadow: isApproved ? '0 0 25px rgba(16, 185, 129, 0.2)' : 'none',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
                   position: 'relative',
                 }}
               >
@@ -354,19 +354,19 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
                       width: 44,
                       height: 44,
                       borderRadius: 12,
-                      background: isApproved ? 'rgba(16, 185, 129, 0.25)' : isDenied ? 'rgba(239, 68, 68, 0.25)' : 'rgba(245, 158, 11, 0.25)',
+                      background: isApproved ? '#ECFDF5' : isDenied ? '#FEE2E2' : '#FEF3C7',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       flexShrink: 0,
-                      border: isApproved ? '1px solid #10B981' : isDenied ? '1px solid #EF4444' : '1px solid #F59E0B',
+                      border: isApproved ? '1px solid #A7F3D0' : isDenied ? '1px solid #FECACA' : '1px solid #FDE68A',
                     }}>
-                      {isApproved ? <Truck size={24} color="#34D399" /> : isDenied ? <XCircle size={24} color="#F87171" /> : <Clock size={24} color="#FBBF24" />}
+                      {isApproved ? <Truck size={24} color="#059669" /> : isDenied ? <XCircle size={24} color="#DC2626" /> : <Clock size={24} color="#D97706" />}
                     </div>
 
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 17, fontWeight: 900, color: '#FFFFFF' }}>
+                        <span style={{ fontSize: 17, fontWeight: 900, color: 'var(--tx)' }}>
                           {req.quantity}x {req.resourceType}
                         </span>
                         <span style={{
@@ -374,19 +374,18 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
                           fontWeight: 800,
                           padding: '2px 8px',
                           borderRadius: 6,
-                          background: req.urgency === 'CRITICAL' ? 'rgba(239, 68, 68, 0.3)' : req.urgency === 'HIGH' ? 'rgba(245, 158, 11, 0.3)' : 'rgba(16, 185, 129, 0.3)',
-                          color: req.urgency === 'CRITICAL' ? '#F87171' : req.urgency === 'HIGH' ? '#FBBF24' : '#34D399',
-                          border: req.urgency === 'CRITICAL' ? '1px solid rgba(239, 68, 68, 0.5)' : 'none',
+                          background: req.urgency === 'CRITICAL' ? '#FEE2E2' : req.urgency === 'HIGH' ? '#FEF3C7' : '#ECFDF5',
+                          color: req.urgency === 'CRITICAL' ? '#DC2626' : req.urgency === 'HIGH' ? '#D97706' : '#059669',
+                          border: req.urgency === 'CRITICAL' ? '1px solid #FECACA' : 'none',
                         }}>
                           {req.urgency}
                         </span>
                       </div>
                       <div style={{ fontSize: 12, color: 'var(--tx-muted)', display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
-                        <span>Token: <b style={{ color: '#E2E8F0' }}>{req.id}</b></span>
+                        <span>Token: <b style={{ color: 'var(--tx)' }}>{req.id}</b></span>
                         <span>•</span>
-                        <span>Linked to: <b style={{ color: '#34D399' }}>{req.requesterEmail}</b></span>
+                        <span>Linked to: <b style={{ color: '#059669' }}>{req.requesterEmail}</b></span>
                         <span>•</span>
-                        <span>📍 {req.zone}</span>
                       </div>
                     </div>
                   </div>

@@ -59,7 +59,7 @@ export default function InAppNavigationHUD({
   }, [currentStepIndex, voiceEnabled])
 
   // Get maneuver icon based on type
-  const renderManeuverIcon = (type: ManeuverType, size = 30) => {
+  const renderManeuverIcon = (type: ManeuverType, size = 28) => {
     switch (type) {
       case 'turn-left':
         return <CornerUpLeft size={size} color="#FFFFFF" />
@@ -72,11 +72,11 @@ export default function InAppNavigationHUD({
       case 'merge':
         return <ArrowUpRight size={size} color="#FFFFFF" />
       case 'hazard-divert':
-        return <AlertTriangle size={size} color="#EF4444" />
+        return <AlertTriangle size={size} color="#FFFFFF" />
       case 'stop':
-        return <MapPin size={size} color="#FDE047" />
+        return <MapPin size={size} color="#FEF08A" />
       case 'arrive':
-        return <Flag size={size} color="#34D399" />
+        return <Flag size={size} color="#A7F3D0" />
       default:
         return <ArrowUp size={size} color="#FFFFFF" />
     }
@@ -91,27 +91,27 @@ export default function InAppNavigationHUD({
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
-      padding: '12px',
+      padding: '14px',
       boxSizing: 'border-box',
     }}>
-      {/* ─── TOP: Google Maps Navigation Turn Banner ─── */}
+      {/* ─── TOP: Clean High-Contrast Turn Banner ─── */}
       <motion.div
-        initial={{ y: -60, opacity: 0 }}
+        initial={{ y: -40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: -60, opacity: 0 }}
+        exit={{ y: -40, opacity: 0 }}
         style={{
           pointerEvents: 'auto',
           background: currentStep.isSafetyWarning
-            ? 'linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%)'
+            ? '#B91C1C'
             : isSafeRoute
-            ? 'linear-gradient(135deg, #065F46 0%, #047857 100%)'
-            : 'linear-gradient(135deg, #1E40AF 0%, #1D4ED8 100%)',
+            ? '#065F46'
+            : '#1E3A8A',
           color: '#FFFFFF',
-          borderRadius: 18,
-          boxShadow: '0 12px 35px rgba(0,0,0,0.65), 0 0 2px rgba(255,255,255,0.3)',
-          border: '1.5px solid rgba(255, 255, 255, 0.25)',
+          borderRadius: 16,
+          boxShadow: '0 10px 30px -4px rgba(15, 23, 42, 0.25)',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
           padding: '14px 18px',
-          maxWidth: '560px',
+          maxWidth: '540px',
           width: '100%',
           margin: '0 auto',
         }}
@@ -121,22 +121,22 @@ export default function InAppNavigationHUD({
             <span style={{
               background: 'rgba(255,255,255,0.2)',
               fontSize: 10,
-              fontWeight: 900,
+              fontWeight: 700,
               padding: '2px 8px',
-              borderRadius: 10,
+              borderRadius: 6,
               textTransform: 'uppercase',
-              letterSpacing: 0.5,
+              letterSpacing: '0.04em',
             }}>
               Step {currentStep.step} of {instructions.length}
             </span>
 
             {isSafeRoute ? (
-              <span style={{ fontSize: 10, color: '#A7F3D0', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 4 }}>
-                <ShieldCheck size={12} /> High-Ground Safe Path
+              <span style={{ fontSize: 11, color: '#A7F3D0', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <ShieldCheck size={12} /> Safe Elevated Route
               </span>
             ) : (
-              <span style={{ fontSize: 10, color: '#BFDBFE', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Navigation size={12} /> Direct Road Corridor
+              <span style={{ fontSize: 11, color: '#BFDBFE', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <Navigation size={12} /> Direct Route
               </span>
             )}
           </div>
@@ -151,15 +151,15 @@ export default function InAppNavigationHUD({
                 border: 'none',
                 color: '#FFFFFF',
                 borderRadius: '50%',
-                width: 32,
-                height: 32,
+                width: 30,
+                height: 30,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
               }}
             >
-              {voiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+              {voiceEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
             </button>
 
             <button
@@ -167,20 +167,20 @@ export default function InAppNavigationHUD({
               onClick={onExit}
               title="Exit Turn-by-Turn Navigation"
               style={{
-                background: 'rgba(0,0,0,0.45)',
+                background: 'rgba(0,0,0,0.35)',
                 border: '1px solid rgba(255,255,255,0.2)',
                 color: '#FFFFFF',
-                borderRadius: 16,
+                borderRadius: 8,
                 padding: '4px 10px',
                 fontSize: 11,
-                fontWeight: 800,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
                 cursor: 'pointer',
               }}
             >
-              <X size={14} /> Exit
+              <X size={13} /> Exit
             </button>
           </div>
         </div>
@@ -188,24 +188,24 @@ export default function InAppNavigationHUD({
         {/* Maneuver Icon + Distance + Text */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 4 }}>
           <div style={{
-            width: 48,
-            height: 48,
-            borderRadius: 14,
-            background: 'rgba(0, 0, 0, 0.28)',
+            width: 44,
+            height: 44,
+            borderRadius: 10,
+            background: 'rgba(0, 0, 0, 0.25)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
             border: '1px solid rgba(255,255,255,0.15)',
           }}>
-            {renderManeuverIcon(currentStep.maneuver, 26)}
+            {renderManeuverIcon(currentStep.maneuver, 24)}
           </div>
 
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 20, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1.1 }}>
+            <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.1 }}>
               {currentStep.distance}
             </div>
-            <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2, color: '#FFFFFF', lineHeight: 1.3 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 2, color: '#FFFFFF', lineHeight: 1.3 }}>
               {currentStep.text}
             </div>
           </div>
@@ -214,7 +214,7 @@ export default function InAppNavigationHUD({
         {/* Next Step Preview */}
         {nextStep && (
           <div style={{
-            marginTop: 10,
+            marginTop: 8,
             paddingTop: 8,
             borderTop: '1px solid rgba(255,255,255,0.15)',
             fontSize: 11,
@@ -223,7 +223,7 @@ export default function InAppNavigationHUD({
             alignItems: 'center',
             gap: 6,
           }}>
-            <span style={{ fontWeight: 800, color: 'rgba(255,255,255,0.6)' }}>THEN:</span>
+            <span style={{ fontWeight: 700, color: 'rgba(255,255,255,0.6)' }}>THEN:</span>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {nextStep.text}
             </span>
@@ -231,22 +231,22 @@ export default function InAppNavigationHUD({
         )}
       </motion.div>
 
-      {/* ─── BOTTOM: Navigation Telemetry Bar & Step Controls ─── */}
+      {/* ─── BOTTOM: Clean Luminous Navigation Telemetry Card ─── */}
       <motion.div
-        initial={{ y: 60, opacity: 0 }}
+        initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 60, opacity: 0 }}
+        exit={{ y: 40, opacity: 0 }}
         style={{
           pointerEvents: 'auto',
-          background: 'rgba(10, 18, 14, 0.95)',
+          background: 'rgba(255, 255, 255, 0.96)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          color: '#FFFFFF',
-          borderRadius: 20,
-          boxShadow: '0 14px 40px rgba(0,0,0,0.8)',
-          border: '1.5px solid rgba(255, 255, 255, 0.15)',
+          color: '#0F172A',
+          borderRadius: 16,
+          boxShadow: '0 12px 35px -4px rgba(15, 23, 42, 0.15), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
+          border: '1px solid #E2E8F0',
           padding: '12px 18px',
-          maxWidth: '560px',
+          maxWidth: '540px',
           width: '100%',
           margin: '0 auto',
         }}
@@ -255,15 +255,15 @@ export default function InAppNavigationHUD({
           {/* ETA & Distance */}
           <div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-              <span style={{ fontSize: 22, fontWeight: 900, color: isSafeRoute ? '#34D399' : '#60A5FA' }}>
+              <span style={{ fontSize: 20, fontWeight: 800, color: isSafeRoute ? '#059669' : '#2563EB' }}>
                 {etaMinutes} min
               </span>
-              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600 }}>
+              <span style={{ fontSize: 13, color: '#64748B', fontWeight: 600 }}>
                 {distanceKm} km
               </span>
             </div>
-            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '240px' }}>
-              To: <b style={{ color: '#FFFFFF' }}>{destinationName}</b>
+            <div style={{ fontSize: 11, color: '#64748B', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '240px' }}>
+              To: <b style={{ color: '#0F172A' }}>{destinationName}</b>
             </div>
           </div>
 
@@ -274,13 +274,13 @@ export default function InAppNavigationHUD({
               disabled={currentStepIndex <= 0}
               onClick={() => onChangeStep(Math.max(0, currentStepIndex - 1))}
               style={{
-                padding: '8px 12px',
-                borderRadius: 10,
-                background: currentStepIndex > 0 ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.15)',
-                color: currentStepIndex > 0 ? '#FFFFFF' : 'rgba(255,255,255,0.3)',
-                fontSize: 11,
-                fontWeight: 800,
+                padding: '7px 12px',
+                borderRadius: 8,
+                background: currentStepIndex > 0 ? '#F1F5F9' : '#F8FAFC',
+                border: '1px solid #E2E8F0',
+                color: currentStepIndex > 0 ? '#1E293B' : '#94A3B8',
+                fontSize: 12,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
@@ -302,26 +302,26 @@ export default function InAppNavigationHUD({
                 }
               }}
               style={{
-                padding: '8px 14px',
-                borderRadius: 10,
+                padding: '7px 14px',
+                borderRadius: 8,
                 background: currentStepIndex < instructions.length - 1
-                  ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                  : 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)',
+                  ? '#059669'
+                  : '#2563EB',
                 border: 'none',
-                color: '#030604',
+                color: '#FFFFFF',
                 fontSize: 12,
-                fontWeight: 900,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
                 cursor: 'pointer',
-                boxShadow: '0 0 14px rgba(16, 185, 129, 0.4)',
+                boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
               }}
             >
               {currentStepIndex < instructions.length - 1 ? (
-                <>Next <ChevronRight size={14} /></>
+                <>Next Step <ChevronRight size={14} /></>
               ) : (
-                <>Arrive ✓</>
+                <>Arrived ✓</>
               )}
             </button>
           </div>

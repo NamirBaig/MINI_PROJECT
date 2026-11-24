@@ -9,7 +9,6 @@ import { playClickSound } from '../utils/audioFeedback'
 import type { WeatherData } from '../hooks/useWeather'
 import { AnimatedWeatherIcon } from './AnimatedWeatherBadge'
 import DivyangjanLifelineModal from './DivyangjanLifelineModal'
-import { DecryptedText, ShinyText } from './reactbits'
 
 interface ExecutiveTopBarProps {
   user: any
@@ -54,18 +53,15 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
   }, [])
 
   const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Resident'
-  const roleTitle = user?.user_metadata?.role || 'Verified Resident'
-  const badge = user?.user_metadata?.badge || 'ACTIVE'
+  const roleTitle = user?.user_metadata?.role || (isAuthority ? 'Disaster Command' : 'Verified Resident')
 
   return (
     <header
       className="executive-topbar"
       style={{
         height: '42px',
-        background: 'rgba(6, 11, 8, 0.94)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        background: '#FFFFFF',
+        borderBottom: '1px solid #E2E8F0',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -73,104 +69,98 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
         position: 'sticky',
         top: 0,
         zIndex: 85,
-        fontSize: '11px',
-        color: 'var(--tx)',
+        fontSize: '12px',
+        color: '#0F172A',
+        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
       }}
     >
-      {/* ─── Left: Defense Grid Telemetry Heartbeat ────────── */}
+      {/* ─── Left: City Telemetry & Status ────────── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-        {/* Status LED */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {/* Status indicator */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <span
             style={{
               width: 8,
               height: 8,
               borderRadius: '50%',
-              background: '#10B981',
-              boxShadow: '0 0 10px #10B981, 0 0 20px rgba(16, 185, 129, 0.5)',
+              background: '#059669',
               display: 'inline-block',
               animation: 'pulse 2s infinite ease-in-out',
             }}
           />
-          <span style={{ fontWeight: 800, letterSpacing: '0.04em', color: '#10B981' }}>
-            <DecryptedText
-              text="STATUS: NORMAL (ALL CLEAR)"
-              speed={35}
-              characters="0123456789ABCDEF!#*@"
-              animateOn="view"
-            />
+          <span style={{ fontWeight: 600, letterSpacing: '0.02em', color: '#047857', fontSize: '11px' }}>
+            STATUS: NORMAL • ALL CLEAR
           </span>
         </div>
 
-        <span style={{ color: 'rgba(255, 255, 255, 0.15)' }}>|</span>
+        <span style={{ color: '#E2E8F0' }}>|</span>
 
         {/* Real-time IST Clock */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'rgba(255, 255, 255, 0.7)', fontFamily: 'monospace' }}>
-          <Clock size={12} color="#34D399" />
-          <span style={{ fontWeight: 700, letterSpacing: '0.05em' }}>{timeStr || '01:00:00 IST'}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#334155', fontFamily: 'monospace', fontSize: '11px' }}>
+          <Clock size={13} color="#059669" />
+          <span style={{ fontWeight: 600, letterSpacing: '0.04em' }}>{timeStr || '01:00:00 IST'}</span>
         </div>
 
-        <span style={{ color: 'rgba(255, 255, 255, 0.15)' }}>|</span>
+        <span style={{ color: '#E2E8F0' }}>|</span>
 
-        {/* Simple Weather & Hotspot Summary with Animated Weather Icon */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255, 255, 255, 0.75)' }}>
+        {/* Weather & Civic Summary */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#475569', fontSize: '11px' }}>
           <AnimatedWeatherIcon condition={weather?.condition || 'Rainy'} size={15} />
           <span><b>{weather?.currentTemp ?? 28}°C</b> {weather?.condition || 'Rainy'}</span>
-          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
+          <span style={{ color: '#CBD5E1' }}>•</span>
           <span>🌧️ <b>{weather?.rainfall24h ?? 24} mm</b></span>
-          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
-          <span>📍 <b>3 Underpasses</b> on Watch (Silk Board, Marathahalli, Hebbal)</span>
+          <span style={{ color: '#CBD5E1' }}>•</span>
+          <span>📍 <b>3 Underpasses Monitored</b> (Silk Board, Marathahalli, Hebbal)</span>
         </div>
       </div>
 
-      {/* ─── Right: Persona Switcher + Sign Out ────────── */}
+      {/* ─── Right: User Badge & Actions ────────── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        {/* User Identity & Clearance Badge */}
+        {/* User Identity */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
-            background: 'rgba(255, 255, 255, 0.05)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            gap: 7,
+            background: '#F8FAFC',
+            border: '1px solid #E2E8F0',
             borderRadius: 6,
-            padding: '4px 10px',
-            color: '#FFFFFF',
+            padding: '3px 8px',
+            color: '#1E293B',
             fontSize: '11px',
           }}
         >
           <div style={{
-            width: 16,
-            height: 16,
+            width: 18,
+            height: 18,
             borderRadius: '50%',
-            background: isAuthority ? '#34D399' : '#10B981',
-            color: '#030604',
+            background: isAuthority ? '#0284C7' : '#059669',
+            color: '#FFFFFF',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: '9px',
-            fontWeight: 800,
+            fontSize: '10px',
+            fontWeight: 700,
           }}>
             {displayName.charAt(0)}
           </div>
-          <span style={{ fontWeight: 700 }}>{displayName}</span>
+          <span style={{ fontWeight: 600 }}>{displayName}</span>
           <span style={{
-            color: isAuthority ? '#34D399' : '#A7F3D0',
-            background: 'rgba(0, 0, 0, 0.35)',
+            color: isAuthority ? '#0369A1' : '#047857',
+            background: isAuthority ? '#E0F2FE' : '#ECFDF5',
             padding: '1px 6px',
             borderRadius: 4,
-            fontSize: '9px',
-            fontWeight: 800,
-            letterSpacing: '0.04em',
+            fontSize: '10px',
+            fontWeight: 600,
           }}>
-            <ShinyText text={isAuthority ? 'DISASTER COMMAND' : 'RESIDENT'} speed={2.8} />
+            {isAuthority ? 'DISASTER COMMAND' : 'CITIZEN'}
           </span>
         </div>
 
         {/* Divyangjan Inclusive Lifeline Trigger */}
         <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
           onClick={() => {
             playClickSound()
             setLifelineOpen(true)
@@ -178,44 +168,43 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 6,
-            background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.32) 100%)',
-            border: '1px solid #10B981',
+            gap: 5,
+            background: '#ECFDF5',
+            border: '1px solid #A7F3D0',
             borderRadius: 6,
             padding: '4px 10px',
-            color: '#34D399',
+            color: '#065F46',
             cursor: 'pointer',
             fontSize: '11px',
-            fontWeight: 800,
-            boxShadow: '0 0 12px rgba(16, 185, 129, 0.25)',
+            fontWeight: 600,
           }}
           title="Open Inclusive Divyangjan Assistive Suite (Shortcut: Alt+A)"
         >
           <span style={{ fontSize: 13 }}>♿</span>
-          <ShinyText text="DIVYANGJAN LIFELINE" speed={2.2} shimmerColor="#6EE7B7" />
+          <span>Divyangjan Lifeline</span>
         </motion.button>
 
-        {/* Sign Out Button – Instant smooth transition with zero refresh */}
+        {/* Sign Out Button */}
         <motion.button
-          whileHover={{ scale: 1.05, background: 'rgba(239, 68, 68, 0.2)', borderColor: 'rgba(239, 68, 68, 0.5)' }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={{ scale: 1.03, background: '#FEE2E2' }}
+          whileTap={{ scale: 0.97 }}
           onClick={() => {
             playClickSound()
             onSignOut()
           }}
-          title="Sign Out to Auth Portal (No Refresh Needed)"
+          title="Sign Out"
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 5,
-            background: 'rgba(239, 68, 68, 0.12)',
-            border: '1px solid rgba(239, 68, 68, 0.28)',
+            gap: 4,
+            background: '#FFF1F2',
+            border: '1px solid #FECDD3',
             borderRadius: 6,
             padding: '4px 9px',
-            color: '#F87171',
+            color: '#E11D48',
             cursor: 'pointer',
             fontSize: '11px',
-            fontWeight: 700,
+            fontWeight: 600,
           }}
         >
           <LogOut size={12} />

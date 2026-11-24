@@ -205,7 +205,7 @@ export default function Resources() {
           </span>
         </div>
 
-        <h1 style={{ margin: '0 0 6px', fontWeight: 800, fontSize: 'clamp(24px, 3.2vw, 32px)', color: '#FFFFFF' }}>
+        <h1 style={{ margin: '0 0 6px', fontWeight: 800, fontSize: 'clamp(24px, 3.2vw, 32px)', color: 'var(--tx)' }}>
           {isCitizen
             ? 'Live Hospital Bed & Municipal Relief Availability'
             : 'Municipal Resource Inventory & Logistics Command'}
@@ -223,7 +223,7 @@ export default function Resources() {
           display: 'flex',
           gap: 12,
           flexWrap: 'wrap',
-          borderBottom: '1px solid var(--border-glass)',
+          borderBottom: '1px solid #E2E8F0',
           paddingBottom: 14,
         }}>
           <button
@@ -234,12 +234,13 @@ export default function Resources() {
               gap: 8,
               padding: '10px 20px',
               borderRadius: 10,
-              border: activeTab === 'requirement_map' ? '1px solid #10B981' : '1px solid rgba(255,255,255,0.1)',
-              background: activeTab === 'requirement_map' ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)' : 'rgba(255,255,255,0.04)',
-              color: activeTab === 'requirement_map' ? '#030604' : '#FFFFFF',
+              border: activeTab === 'requirement_map' ? '1px solid #059669' : '1px solid #E2E8F0',
+              background: activeTab === 'requirement_map' ? 'linear-gradient(135deg, #059669 0%, #047857 100%)' : '#FFFFFF',
+              color: activeTab === 'requirement_map' ? '#FFFFFF' : 'var(--tx)',
               fontWeight: 800,
               fontSize: 13,
               cursor: 'pointer',
+              boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
             }}
           >
             <Crosshair size={16} />
@@ -254,12 +255,13 @@ export default function Resources() {
               gap: 8,
               padding: '10px 20px',
               borderRadius: 10,
-              border: activeTab === 'inventory' ? '1px solid #10B981' : '1px solid rgba(255,255,255,0.1)',
-              background: activeTab === 'inventory' ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)' : 'rgba(255,255,255,0.04)',
-              color: activeTab === 'inventory' ? '#030604' : '#FFFFFF',
+              border: activeTab === 'inventory' ? '1px solid #059669' : '1px solid #E2E8F0',
+              background: activeTab === 'inventory' ? 'linear-gradient(135deg, #059669 0%, #047857 100%)' : '#FFFFFF',
+              color: activeTab === 'inventory' ? '#FFFFFF' : 'var(--tx)',
               fontWeight: 800,
               fontSize: 13,
               cursor: 'pointer',
+              boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
             }}
           >
             <Package size={16} />
@@ -280,112 +282,112 @@ export default function Resources() {
             gap: 16,
           }}>
             {/* ICU Beds Card */}
-            <div className="bento-card" style={{ border: '1px solid rgba(239, 68, 68, 0.35)', background: 'linear-gradient(145deg, rgba(239, 68, 68, 0.08) 0%, rgba(10, 20, 15, 0.6) 100%)' }}>
+            <div className="bento-card" style={{ border: '1px solid #FECACA', background: '#FFFFFF' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 8, background: 'rgba(239, 68, 68, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <HeartPulse size={18} color="#EF4444" />
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <HeartPulse size={18} color="#DC2626" />
                   </div>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: '#FFFFFF' }}>Hospital ICU Beds</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--tx)' }}>Hospital ICU Beds</div>
                     <div style={{ fontSize: 11, color: 'var(--tx-muted)' }}>Ventilator Critical Care</div>
                   </div>
                 </div>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: 'rgba(239, 68, 68, 0.2)', color: '#FCA5A5' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: '#FEE2E2', color: '#DC2626' }}>
                   {icuAllocated > 0 ? `${icuAllocated} Allocated` : 'Full Quota'}
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <span style={{ fontSize: 32, fontWeight: 900, color: '#FFFFFF' }}>
+                <span style={{ fontSize: 32, fontWeight: 900, color: '#DC2626' }}>
                   {Math.max(0, 120 - icuAllocated)}
                 </span>
                 <span style={{ fontSize: 13, color: 'var(--tx-muted)' }}>/ 120 Beds Available</span>
               </div>
-              <div style={{ fontSize: 11.5, color: '#34D399', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div style={{ fontSize: 11.5, color: '#059669', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <CheckCircle2 size={13} />
                 Live admissions active at Bowring & Victoria
               </div>
             </div>
 
             {/* General Hospital Beds Card */}
-            <div className="bento-card" style={{ border: '1px solid rgba(59, 130, 246, 0.35)', background: 'linear-gradient(145deg, rgba(59, 130, 246, 0.08) 0%, rgba(10, 20, 15, 0.6) 100%)' }}>
+            <div className="bento-card" style={{ border: '1px solid #BFDBFE', background: '#FFFFFF' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 8, background: 'rgba(59, 130, 246, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Bed size={18} color="#60A5FA" />
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Bed size={18} color="#2563EB" />
                   </div>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: '#FFFFFF' }}>General Inpatient Beds</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--tx)' }}>General Inpatient Beds</div>
                     <div style={{ fontSize: 11, color: 'var(--tx-muted)' }}>Observation & Ward Care</div>
                   </div>
                 </div>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: 'rgba(59, 130, 246, 0.2)', color: '#93C5FD' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: '#EFF6FF', color: '#2563EB' }}>
                   {generalAllocated > 0 ? `${generalAllocated} In Use` : 'Full Quota'}
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <span style={{ fontSize: 32, fontWeight: 900, color: '#FFFFFF' }}>
+                <span style={{ fontSize: 32, fontWeight: 900, color: '#2563EB' }}>
                   {Math.max(0, 850 - generalAllocated)}
                 </span>
                 <span style={{ fontSize: 13, color: 'var(--tx-muted)' }}>/ 850 Beds Available</span>
               </div>
-              <div style={{ fontSize: 11.5, color: '#60A5FA', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div style={{ fontSize: 11.5, color: '#2563EB', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <CheckCircle2 size={13} />
                 BBMP Referral Hospitals & Yelahanka GH
               </div>
             </div>
 
             {/* Potable Water Tankers Card */}
-            <div className="bento-card" style={{ border: '1px solid rgba(6, 182, 212, 0.35)', background: 'linear-gradient(145deg, rgba(6, 182, 212, 0.08) 0%, rgba(10, 20, 15, 0.6) 100%)' }}>
+            <div className="bento-card" style={{ border: '1px solid #BAE6FD', background: '#FFFFFF' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 8, background: 'rgba(6, 182, 212, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Droplets size={18} color="#22D3EE" />
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Droplets size={18} color="#0284C7" />
                   </div>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: '#FFFFFF' }}>BWSSB Water Tankers</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--tx)' }}>BWSSB Water Tankers</div>
                     <div style={{ fontSize: 11, color: 'var(--tx-muted)' }}>6,000L Tested Drinking Water</div>
                   </div>
                 </div>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: 'rgba(6, 182, 212, 0.2)', color: '#A5F3FC' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: '#E0F2FE', color: '#0284C7' }}>
                   {waterAllocated > 0 ? `${waterAllocated} Dispatched` : 'Standby'}
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <span style={{ fontSize: 32, fontWeight: 900, color: '#FFFFFF' }}>
+                <span style={{ fontSize: 32, fontWeight: 900, color: '#0284C7' }}>
                   {Math.max(0, 65 - waterAllocated)}
                 </span>
                 <span style={{ fontSize: 13, color: 'var(--tx-muted)' }}>/ 65 Tankers Available</span>
               </div>
-              <div style={{ fontSize: 11.5, color: '#22D3EE', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div style={{ fontSize: 11.5, color: '#0284C7', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <CheckCircle2 size={13} />
                 Dispatched dynamically to flooded apartments
               </div>
             </div>
 
             {/* Rescue Boats Card */}
-            <div className="bento-card" style={{ border: '1px solid rgba(16, 185, 129, 0.35)', background: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, rgba(10, 20, 15, 0.6) 100%)' }}>
+            <div className="bento-card" style={{ border: '1px solid #A7F3D0', background: '#FFFFFF' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 8, background: 'rgba(16, 185, 129, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <LifeBuoy size={18} color="#34D399" />
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <LifeBuoy size={18} color="#059669" />
                   </div>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: '#FFFFFF' }}>SDRF / NDRF Rescue Boats</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--tx)' }}>SDRF / NDRF Rescue Boats</div>
                     <div style={{ fontSize: 11, color: 'var(--tx-muted)' }}>Inflatable Motorized Rafts</div>
                   </div>
                 </div>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: 'rgba(16, 185, 129, 0.2)', color: '#6EE7B7' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: '#ECFDF5', color: '#059669' }}>
                   {boatsAllocated > 0 ? `${boatsAllocated} Deployed` : 'Ready'}
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <span style={{ fontSize: 32, fontWeight: 900, color: '#FFFFFF' }}>
+                <span style={{ fontSize: 32, fontWeight: 900, color: '#059669' }}>
                   {Math.max(0, 28 - boatsAllocated)}
                 </span>
                 <span style={{ fontSize: 13, color: 'var(--tx-muted)' }}>/ 28 Boats Available</span>
               </div>
-              <div style={{ fontSize: 11.5, color: '#34D399', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div style={{ fontSize: 11.5, color: '#059669', marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <CheckCircle2 size={13} />
                 Stationed at Yelahanka Air Base & BBMP Depots
               </div>
@@ -395,8 +397,8 @@ export default function Resources() {
           {/* ─── CITIZEN NOTICE & REQUEST REDIRECTION BANNER ──── */}
           {isCitizen && (
             <div style={{
-              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 182, 212, 0.06) 100%)',
-              border: '1px solid rgba(16, 185, 129, 0.35)',
+              background: '#ECFDF5',
+              border: '1px solid #A7F3D0',
               borderRadius: 16,
               padding: '18px 22px',
               display: 'flex',
@@ -407,12 +409,12 @@ export default function Resources() {
             }}>
               <div style={{ maxWidth: 720 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <ShieldCheck size={18} color="#34D399" />
-                  <span style={{ fontSize: 14, fontWeight: 800, color: '#FFFFFF' }}>
+                  <ShieldCheck size={18} color="#059669" />
+                  <span style={{ fontSize: 14, fontWeight: 800, color: '#065F46' }}>
                     Need Emergency Bed or Tanker Allocation?
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: 'rgba(255, 255, 255, 0.8)', lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: 12.5, color: '#047857', lineHeight: 1.5 }}>
                   Hospital beds, water tankers, and rescue boats are reserved directly through your <b>Dashboard Cockpit</b>. When medical triage approves your request, quantities decrement automatically across our network in real-time.
                 </p>
               </div>
@@ -458,9 +460,10 @@ export default function Resources() {
                     fontSize: 12,
                     fontWeight: 700,
                     cursor: 'pointer',
-                    background: selectedCategory === tab.id ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                    border: selectedCategory === tab.id ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-                    color: selectedCategory === tab.id ? '#34D399' : 'var(--tx-muted)',
+                    background: selectedCategory === tab.id ? '#ECFDF5' : '#FFFFFF',
+                    border: selectedCategory === tab.id ? '1px solid #059669' : '1px solid #E2E8F0',
+                    color: selectedCategory === tab.id ? '#059669' : 'var(--tx-muted)',
+                    boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
                   }}
                 >
                   {tab.label}
@@ -477,7 +480,7 @@ export default function Resources() {
           <div className="bento-card" style={{ padding: '20px 22px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#FFFFFF' }}>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--tx)' }}>
                   Citywide Hospital & Relief Stockpile Ledger
                 </h3>
                 <span style={{ fontSize: 12, color: 'var(--tx-muted)' }}>
@@ -485,7 +488,7 @@ export default function Resources() {
                 </span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#34D399' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#059669' }}>
                 <RefreshCw size={13} className="animate-spin" />
                 Live Subtractions Active
               </div>
@@ -494,7 +497,7 @@ export default function Resources() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: 'var(--tx-muted)' }}>
+                  <tr style={{ borderBottom: '1px solid #E2E8F0', color: 'var(--tx-muted)' }}>
                     <th style={{ padding: '12px 10px' }}>Resource Asset</th>
                     <th style={{ padding: '12px 10px' }}>Total City Quota</th>
                     <th style={{ padding: '12px 10px' }}>In-Service / Allocated</th>
@@ -513,20 +516,20 @@ export default function Resources() {
                     const Icon = item.icon
 
                     return (
-                      <tr key={item.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
+                      <tr key={item.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                         <td style={{ padding: '14px 10px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                            <div style={{ width: 32, height: 32, borderRadius: 8, background: '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                               <Icon size={16} color={item.color} />
                             </div>
                             <div>
-                              <div style={{ fontWeight: 800, color: '#FFFFFF' }}>{item.type}</div>
+                              <div style={{ fontWeight: 800, color: 'var(--tx)' }}>{item.type}</div>
                               <div style={{ fontSize: 11, color: 'var(--tx-muted)' }}>{item.desc}</div>
                             </div>
                           </div>
                         </td>
 
-                        <td style={{ padding: '14px 10px', color: '#E5E7EB', fontWeight: 600 }}>
+                        <td style={{ padding: '14px 10px', color: 'var(--tx)', fontWeight: 600 }}>
                           {item.totalQuota.toLocaleString()} {item.unit}
                         </td>
 
@@ -536,8 +539,8 @@ export default function Resources() {
                             borderRadius: 6,
                             fontSize: 11,
                             fontWeight: 800,
-                            background: allocated > 0 ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                            color: allocated > 0 ? '#FBBF24' : 'var(--tx-muted)',
+                            background: allocated > 0 ? '#FEF3C7' : '#F1F5F9',
+                            color: allocated > 0 ? '#D97706' : 'var(--tx-muted)',
                           }}>
                             {allocated} {item.unit} Given
                           </span>
@@ -547,15 +550,15 @@ export default function Resources() {
                           <span style={{
                             fontSize: 16,
                             fontWeight: 900,
-                            color: isCritical ? '#EF4444' : isHighDemand ? '#F59E0B' : '#34D399',
+                            color: isCritical ? '#DC2626' : isHighDemand ? '#D97706' : '#059669',
                           }}>
                             {available.toLocaleString()} {item.unit}
                           </span>
                         </td>
 
-                        <td style={{ padding: '14px 10px', color: 'var(--tx-dim)' }}>
+                        <td style={{ padding: '14px 10px', color: 'var(--tx-muted)' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
-                            <MapPin size={13} color="var(--pri-neon)" />
+                            <MapPin size={13} color="var(--pri)" />
                             {item.location}
                           </div>
                         </td>
@@ -570,17 +573,17 @@ export default function Resources() {
                             fontSize: 11,
                             fontWeight: 800,
                             background: isCritical
-                              ? 'rgba(239, 68, 68, 0.15)'
+                              ? '#FEE2E2'
                               : isHighDemand
-                              ? 'rgba(245, 158, 11, 0.15)'
-                              : 'rgba(16, 185, 129, 0.15)',
-                            color: isCritical ? '#EF4444' : isHighDemand ? '#F59E0B' : '#34D399',
+                              ? '#FEF3C7'
+                              : '#ECFDF5',
+                            color: isCritical ? '#DC2626' : isHighDemand ? '#D97706' : '#059669',
                             border: `1px solid ${
                               isCritical
-                                ? 'rgba(239, 68, 68, 0.3)'
+                                ? '#FECACA'
                                 : isHighDemand
-                                ? 'rgba(245, 158, 11, 0.3)'
-                                : 'rgba(16, 185, 129, 0.3)'
+                                ? '#FDE68A'
+                                : '#A7F3D0'
                             }`,
                           }}>
                             {isCritical ? 'CRITICAL RESERVES' : isHighDemand ? 'HIGH DEMAND' : 'AVAILABLE'}
@@ -608,25 +611,26 @@ export default function Resources() {
                 <div
                   key={i}
                   style={{
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    background: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
                     borderRadius: 12,
                     padding: '14px 16px',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 6,
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <span style={{ fontSize: 13.5, fontWeight: 700, color: '#FFFFFF' }}>{c.name}</span>
+                    <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--tx)' }}>{c.name}</span>
                     <span style={{
                       fontSize: 10,
                       fontWeight: 800,
                       padding: '2px 6px',
                       borderRadius: 6,
-                      background: 'rgba(16, 185, 129, 0.2)',
-                      color: '#34D399',
-                      border: '1px solid rgba(16, 185, 129, 0.4)',
+                      background: '#ECFDF5',
+                      color: '#059669',
+                      border: '1px solid #A7F3D0',
                     }}>
                       TOLL FREE {c.tollFree}
                     </span>
@@ -646,9 +650,9 @@ export default function Resources() {
                         gap: 6,
                         padding: '8px 12px',
                         borderRadius: 8,
-                        border: '1px solid rgba(16, 185, 129, 0.3)',
-                        background: 'rgba(16, 185, 129, 0.1)',
-                        color: 'var(--pri-neon)',
+                        border: '1px solid #A7F3D0',
+                        background: '#ECFDF5',
+                        color: '#047857',
                         fontSize: 12,
                         fontWeight: 700,
                         cursor: 'pointer',

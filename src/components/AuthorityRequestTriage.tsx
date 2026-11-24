@@ -351,12 +351,12 @@ export default function AuthorityRequestTriage() {
   return (
     <div
       style={{
-        background: 'linear-gradient(135deg, #0F1713 0%, #080D0A 100%)',
-        border: '1px solid rgba(16, 185, 129, 0.25)',
+        background: '#FFFFFF',
+        border: '1px solid #E2E8F0',
         borderRadius: 20,
         padding: '24px',
-        color: '#FFFFFF',
-        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6)',
+        color: '#0F172A',
+        boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
         marginBottom: 28,
       }}
     >
@@ -371,9 +371,9 @@ export default function AuthorityRequestTriage() {
                 gap: 6,
                 padding: '4px 12px',
                 borderRadius: 20,
-                background: 'rgba(239, 68, 68, 0.2)',
-                border: '1px solid rgba(239, 68, 68, 0.45)',
-                color: '#F87171',
+                background: '#FEE2E2',
+                border: '1px solid #FECACA',
+                color: '#DC2626',
                 fontSize: 11.5,
                 fontWeight: 900,
                 letterSpacing: 0.5,
@@ -387,7 +387,7 @@ export default function AuthorityRequestTriage() {
             </span>
           </div>
 
-          <h2 style={{ margin: 0, fontSize: 23, fontWeight: 900, color: '#FFFFFF' }}>
+          <h2 style={{ margin: 0, fontSize: 23, fontWeight: 900, color: 'var(--tx)' }}>
             Bengaluru Authority Crisis & Relief Cockpit
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--tx-muted)' }}>

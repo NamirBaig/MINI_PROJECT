@@ -239,15 +239,15 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
             }}>
               <CheckSquare size={13} /> CITIZEN READINESS
             </span>
-            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>
+            <span style={{ fontSize: 12, color: 'var(--tx-muted)' }}>
               Bengaluru Family Go-Bag & Evacuation Plan
             </span>
           </div>
 
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: '#FFFFFF', margin: '0 0 6px' }}>
+          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--tx)', margin: '0 0 6px' }}>
             Disaster Preparedness
           </h1>
-          <p style={{ margin: 0, fontSize: 14, color: 'rgba(255, 255, 255, 0.75)', maxWidth: 640 }}>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--tx-muted)', maxWidth: 640 }}>
             Choose a pre-filled plan or check your readiness for current live weather in Bengaluru.
           </p>
         </div>
@@ -265,14 +265,15 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
               display: 'flex',
               alignItems: 'center',
               gap: 6,
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.16)',
-              color: '#FFFFFF',
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              color: 'var(--tx)',
               padding: '9px 15px',
               borderRadius: 10,
               fontSize: 13,
               fontWeight: 700,
               cursor: 'pointer',
+              boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
             }}
           >
             <Plus size={15} /> Add Custom Task
@@ -286,14 +287,15 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
               display: 'flex',
               alignItems: 'center',
               gap: 6,
-              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+              background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
               border: 'none',
-              color: '#030604',
+              color: '#FFFFFF',
               padding: '9px 15px',
               borderRadius: 10,
               fontSize: 13,
               fontWeight: 800,
               cursor: 'pointer',
+              boxShadow: '0 2px 4px rgba(5, 150, 105, 0.25)',
             }}
           >
             <Download size={15} /> Export Plan
@@ -303,7 +305,7 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
 
       {/* ─── Pre-Filled Options & Live Data Selector ─────────────── */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--pri-neon)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--pri)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
           Select Pre-Filled Profile or Live Weather Sync:
         </div>
 
@@ -323,28 +325,29 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
               gap: 12,
               padding: '14px 16px',
               borderRadius: 12,
-              background: activeProfile === 'apartment' && !liveWeatherSynced ? 'rgba(16, 185, 129, 0.18)' : 'rgba(255, 255, 255, 0.04)',
-              border: activeProfile === 'apartment' && !liveWeatherSynced ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-              color: '#FFFFFF',
+              background: activeProfile === 'apartment' && !liveWeatherSynced ? '#ECFDF5' : '#FFFFFF',
+              border: activeProfile === 'apartment' && !liveWeatherSynced ? '1px solid #059669' : '1px solid #E2E8F0',
+              color: 'var(--tx)',
               cursor: 'pointer',
               textAlign: 'left',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
             }}
           >
             <div style={{
               width: 38,
               height: 38,
               borderRadius: 10,
-              background: 'rgba(16, 185, 129, 0.2)',
+              background: '#ECFDF5',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#34D399',
+              color: '#059669',
               flexShrink: 0,
             }}>
               <Building size={20} />
             </div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: activeProfile === 'apartment' && !liveWeatherSynced ? '#34D399' : '#FFFFFF' }}>
+              <div style={{ fontSize: 14, fontWeight: 800, color: activeProfile === 'apartment' && !liveWeatherSynced ? '#059669' : 'var(--tx)' }}>
                 Apartment Resident
               </div>
               <div style={{ fontSize: 11, color: 'var(--tx-muted)', marginTop: 2 }}>
@@ -364,28 +367,29 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
               gap: 12,
               padding: '14px 16px',
               borderRadius: 12,
-              background: activeProfile === 'independent' && !liveWeatherSynced ? 'rgba(16, 185, 129, 0.18)' : 'rgba(255, 255, 255, 0.04)',
-              border: activeProfile === 'independent' && !liveWeatherSynced ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-              color: '#FFFFFF',
+              background: activeProfile === 'independent' && !liveWeatherSynced ? '#EFF6FF' : '#FFFFFF',
+              border: activeProfile === 'independent' && !liveWeatherSynced ? '1px solid #2563EB' : '1px solid #E2E8F0',
+              color: 'var(--tx)',
               cursor: 'pointer',
               textAlign: 'left',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
             }}
           >
             <div style={{
               width: 38,
               height: 38,
               borderRadius: 10,
-              background: 'rgba(59, 130, 246, 0.2)',
+              background: '#EFF6FF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#60A5FA',
+              color: '#2563EB',
               flexShrink: 0,
             }}>
               <Home size={20} />
             </div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: activeProfile === 'independent' && !liveWeatherSynced ? '#60A5FA' : '#FFFFFF' }}>
+              <div style={{ fontSize: 14, fontWeight: 800, color: activeProfile === 'independent' && !liveWeatherSynced ? '#2563EB' : 'var(--tx)' }}>
                 Ground Floor Home
               </div>
               <div style={{ fontSize: 11, color: 'var(--tx-muted)', marginTop: 2 }}>
@@ -405,28 +409,29 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
               gap: 12,
               padding: '14px 16px',
               borderRadius: 12,
-              background: activeProfile === 'commuter' && !liveWeatherSynced ? 'rgba(16, 185, 129, 0.18)' : 'rgba(255, 255, 255, 0.04)',
-              border: activeProfile === 'commuter' && !liveWeatherSynced ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-              color: '#FFFFFF',
+              background: activeProfile === 'commuter' && !liveWeatherSynced ? '#FEF3C7' : '#FFFFFF',
+              border: activeProfile === 'commuter' && !liveWeatherSynced ? '1px solid #D97706' : '1px solid #E2E8F0',
+              color: 'var(--tx)',
               cursor: 'pointer',
               textAlign: 'left',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
             }}
           >
             <div style={{
               width: 38,
               height: 38,
               borderRadius: 10,
-              background: 'rgba(245, 158, 11, 0.2)',
+              background: '#FEF3C7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#FBBF24',
+              color: '#D97706',
               flexShrink: 0,
             }}>
               <Car size={20} />
             </div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: activeProfile === 'commuter' && !liveWeatherSynced ? '#FBBF24' : '#FFFFFF' }}>
+              <div style={{ fontSize: 14, fontWeight: 800, color: activeProfile === 'commuter' && !liveWeatherSynced ? '#D97706' : 'var(--tx)' }}>
                 Daily Commuter
               </div>
               <div style={{ fontSize: 11, color: 'var(--tx-muted)', marginTop: 2 }}>
@@ -446,33 +451,33 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
               gap: 12,
               padding: '14px 16px',
               borderRadius: 12,
-              background: liveWeatherSynced ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(6, 182, 212, 0.15) 100%)' : 'rgba(255, 255, 255, 0.04)',
-              border: liveWeatherSynced ? '1px solid #34D399' : '1px solid rgba(16, 185, 129, 0.4)',
-              color: '#FFFFFF',
+              background: liveWeatherSynced ? '#ECFDF5' : '#FFFFFF',
+              border: liveWeatherSynced ? '1px solid #059669' : '1px solid #E2E8F0',
+              color: 'var(--tx)',
               cursor: 'pointer',
               textAlign: 'left',
-              boxShadow: liveWeatherSynced ? '0 0 15px rgba(16, 185, 129, 0.3)' : 'none',
+              boxShadow: liveWeatherSynced ? '0 0 15px rgba(5, 150, 105, 0.15)' : '0 1px 3px rgba(0,0,0,0.04)',
             }}
           >
             <div style={{
               width: 38,
               height: 38,
               borderRadius: 10,
-              background: 'linear-gradient(135deg, #10B981 0%, #06B6D4 100%)',
+              background: 'linear-gradient(135deg, #059669 0%, #0284C7 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#030604',
+              color: '#FFFFFF',
               flexShrink: 0,
             }}>
               <CloudRain size={20} />
             </div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: '#34D399', display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div style={{ fontSize: 14, fontWeight: 800, color: '#059669', display: 'flex', alignItems: 'center', gap: 5 }}>
                 <span>Sync Live Weather</span>
-                <Sparkles size={13} color="#FBBF24" />
+                <Sparkles size={13} color="#D97706" />
               </div>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: 'var(--tx-muted)', marginTop: 2 }}>
                 Current: {weatherData?.rainfall24h ?? 24}mm rain today
               </div>
             </div>
@@ -483,8 +488,8 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
       {/* ─── Live Weather Sync Banner (if active) ─────────────── */}
       {liveWeatherSynced && (
         <div style={{
-          background: 'rgba(16, 185, 129, 0.12)',
-          border: '1px solid rgba(16, 185, 129, 0.35)',
+          background: '#ECFDF5',
+          border: '1px solid #A7F3D0',
           borderRadius: 14,
           padding: '14px 18px',
           display: 'flex',
@@ -494,12 +499,12 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
           gap: 10,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CloudRain size={20} color="#34D399" />
+            <CloudRain size={20} color="#059669" />
             <div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: '#FFFFFF' }}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: '#065F46' }}>
                 Active Live Weather Sync: {weatherData?.rainfall24h ?? 24} mm Recorded in Bengaluru
               </div>
-              <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>
+              <div style={{ fontSize: 12, color: '#047857' }}>
                 3 high-urgency tasks highlighted at the top of your list based on real-time monsoon conditions.
               </div>
             </div>
@@ -510,8 +515,8 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
             fontWeight: 800,
             padding: '3px 10px',
             borderRadius: 6,
-            background: 'rgba(16, 185, 129, 0.2)',
-            color: '#34D399',
+            background: '#D1FAE5',
+            color: '#059669',
           }}>
             LIVE RAINFALL ACTIVE
           </span>
@@ -522,10 +527,10 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
       <div className="bento-card" style={{ padding: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--pri-neon)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--pri)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
               Readiness Score
             </span>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#FFFFFF', marginTop: 2 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--tx)', marginTop: 2 }}>
               {completedCount} of {tasks.length} Items Ready ({progressPct}%)
             </div>
           </div>
@@ -535,23 +540,23 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
             borderRadius: 20,
             fontSize: 12,
             fontWeight: 800,
-            color: progressPct >= 75 ? '#34D399' : progressPct >= 50 ? '#FBBF24' : '#EF4444',
-            background: progressPct >= 75 ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-            border: `1px solid ${progressPct >= 75 ? '#10B98150' : '#F59E0B50'}`,
+            color: progressPct >= 75 ? '#059669' : progressPct >= 50 ? '#D97706' : '#DC2626',
+            background: progressPct >= 75 ? '#ECFDF5' : progressPct >= 50 ? '#FEF3C7' : '#FEE2E2',
+            border: `1px solid ${progressPct >= 75 ? '#A7F3D0' : progressPct >= 50 ? '#FDE68A' : '#FECACA'}`,
           }}>
             {progressPct >= 75 ? 'Well Prepared' : progressPct >= 50 ? 'Moderate Readiness' : 'Needs Immediate Attention'}
           </span>
         </div>
 
         {/* Animated Progress Bar */}
-        <div style={{ width: '100%', height: 10, background: 'rgba(255,255,255,0.08)', borderRadius: 5, overflow: 'hidden' }}>
+        <div style={{ width: '100%', height: 10, background: '#E2E8F0', borderRadius: 5, overflow: 'hidden' }}>
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${progressPct}%` }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
             style={{
               height: '100%',
-              background: 'linear-gradient(90deg, #10B981 0%, #34D399 100%)',
+              background: 'linear-gradient(90deg, #059669 0%, #10B981 100%)',
               borderRadius: 5,
             }}
           />
@@ -573,10 +578,11 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
               fontSize: 12,
               fontWeight: 700,
               cursor: 'pointer',
-              border: selectedCat === cat ? '1px solid var(--pri)' : '1px solid rgba(255,255,255,0.08)',
-              background: selectedCat === cat ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.03)',
-              color: selectedCat === cat ? '#34D399' : 'rgba(255,255,255,0.65)',
+              border: selectedCat === cat ? '1px solid #059669' : '1px solid #E2E8F0',
+              background: selectedCat === cat ? '#ECFDF5' : '#FFFFFF',
+              color: selectedCat === cat ? '#059669' : 'var(--tx-muted)',
               transition: 'all 0.15s',
+              boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
             }}
           >
             {cat}
@@ -599,17 +605,18 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
                 padding: '14px 18px',
                 borderRadius: 12,
                 background: t.completed
-                  ? 'rgba(16, 185, 129, 0.08)'
+                  ? '#F8FAFC'
                   : t.isLiveWeather
-                  ? 'rgba(6, 182, 212, 0.08)'
-                  : 'rgba(255, 255, 255, 0.03)',
+                  ? '#EFF6FF'
+                  : '#FFFFFF',
                 border: t.completed
-                  ? '1px solid rgba(16, 185, 129, 0.25)'
+                  ? '1px solid #E2E8F0'
                   : t.isLiveWeather
-                  ? '1px solid rgba(6, 182, 212, 0.35)'
-                  : '1px solid rgba(255, 255, 255, 0.07)',
+                  ? '1px solid #BFDBFE'
+                  : '1px solid #E2E8F0',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -618,22 +625,22 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
                   width: 20,
                   height: 20,
                   borderRadius: 6,
-                  border: t.completed ? '2px solid #10B981' : '2px solid rgba(255,255,255,0.3)',
-                  background: t.completed ? '#10B981' : 'transparent',
+                  border: t.completed ? '2px solid #059669' : '2px solid #CBD5E1',
+                  background: t.completed ? '#059669' : 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                   transition: 'all 0.15s',
                 }}>
-                  {t.completed && <CheckCircle2 size={14} color="#030604" strokeWidth={3} />}
+                  {t.completed && <CheckCircle2 size={14} color="#FFFFFF" strokeWidth={3} />}
                 </div>
 
                 <div>
                   <div style={{
                     fontSize: 14,
                     fontWeight: 600,
-                    color: t.completed ? 'rgba(255,255,255,0.45)' : '#FFFFFF',
+                    color: t.completed ? '#94A3B8' : 'var(--tx)',
                     textDecoration: t.completed ? 'line-through' : 'none',
                     lineHeight: 1.4,
                   }}>
@@ -641,8 +648,8 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                     <span style={{ fontSize: 11, color: 'var(--tx-muted)' }}>{t.category}</span>
-                    <span style={{ color: 'rgba(255,255,255,0.2)' }}>•</span>
-                    <span style={{ fontSize: 11, color: 'var(--tx-dim)' }}>Est: {t.estimate}</span>
+                    <span style={{ color: '#CBD5E1' }}>•</span>
+                    <span style={{ fontSize: 11, color: 'var(--tx-muted)' }}>Est: {t.estimate}</span>
                   </div>
                 </div>
               </div>
@@ -654,8 +661,9 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
                 padding: '2px 8px',
                 borderRadius: 4,
                 textTransform: 'uppercase',
-                color: t.isLiveWeather ? '#67E8F9' : t.priority === 'High' ? '#EF4444' : '#F59E0B',
-                background: t.isLiveWeather ? 'rgba(6, 182, 212, 0.15)' : t.priority === 'High' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                color: t.isLiveWeather ? '#0284C7' : t.priority === 'High' ? '#DC2626' : '#D97706',
+                background: t.isLiveWeather ? '#E0F2FE' : t.priority === 'High' ? '#FEE2E2' : '#FEF3C7',
+                border: `1px solid ${t.isLiveWeather ? '#BAE6FD' : t.priority === 'High' ? '#FECACA' : '#FDE68A'}`,
               }}>
                 {t.isLiveWeather ? 'LIVE SYNC' : t.priority}
               </span>
@@ -670,7 +678,7 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
           <div style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.7)',
+            background: 'rgba(15, 23, 42, 0.4)',
             backdropFilter: 'blur(8px)',
             zIndex: 100,
             display: 'flex',
@@ -683,20 +691,20 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               style={{
-                background: 'linear-gradient(145deg, #0C1A14 0%, #06100B 100%)',
-                border: '1px solid rgba(16, 185, 129, 0.3)',
+                background: '#FFFFFF',
+                border: '1px solid #E2E8F0',
                 borderRadius: 16,
                 width: '100%',
                 maxWidth: 480,
                 padding: 24,
-                boxShadow: '0 20px 40px rgba(0,0,0,0.8)',
+                boxShadow: '0 25px 50px -12px rgba(0,0,0,0.15)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#FFFFFF' }}>Add Custom Preparedness Task</h3>
+                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--tx)' }}>Add Custom Preparedness Task</h3>
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--tx-muted)', cursor: 'pointer' }}
                 >
                   <X size={20} />
                 </button>
@@ -717,9 +725,9 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
                       width: '100%',
                       padding: '11px 14px',
                       borderRadius: 8,
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      color: '#FFFFFF',
+                      background: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      color: 'var(--tx)',
                       fontSize: 14,
                       boxSizing: 'border-box',
                     }}
@@ -737,9 +745,9 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: 8,
-                      background: '#0c1510',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      color: '#FFFFFF',
+                      background: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      color: 'var(--tx)',
                       fontSize: 13,
                     }}
                   >
@@ -760,11 +768,12 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
                     style={{
                       padding: '9px 16px',
                       borderRadius: 8,
-                      background: 'rgba(255,255,255,0.08)',
-                      border: 'none',
-                      color: 'rgba(255,255,255,0.8)',
+                      background: '#F1F5F9',
+                      border: '1px solid #E2E8F0',
+                      color: 'var(--tx)',
                       fontSize: 13,
                       cursor: 'pointer',
+                      fontWeight: 600,
                     }}
                   >
                     Cancel
@@ -774,9 +783,9 @@ export default function Preparedness({ weatherData }: PreparednessProps) {
                     style={{
                       padding: '9px 20px',
                       borderRadius: 8,
-                      background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                      background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
                       border: 'none',
-                      color: '#030604',
+                      color: '#FFFFFF',
                       fontSize: 13,
                       fontWeight: 800,
                       cursor: 'pointer',
