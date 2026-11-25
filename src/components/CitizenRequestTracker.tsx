@@ -4,15 +4,12 @@ import {
   Clock, CheckCircle2, XCircle, Truck, HeartPulse, Bed,
   Droplets, ShieldAlert, AlertTriangle, Phone, MapPin, Building2,
   ChevronRight, ChevronLeft, RefreshCw, PlusCircle, Mail, ExternalLink, Printer,
-  Copy, Sparkles, Navigation, User, ArrowRight, ShieldCheck, Check,
-  SlidersHorizontal, LayoutGrid, List
+  Copy, Sparkles, Navigation, User, ArrowRight, ShieldCheck, Check
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../context/ToastContext'
 import {
   getAllRequests,
-  getUserRequests,
-  getAllKnownRequesterEmails,
   subscribeToRequests,
   type EmergencyRequest
 } from '../services/requestService'
@@ -28,70 +25,21 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
   const { user } = useAuth()
   const toast = useToast()
 
-  const [isDismissed, setIsDismissed] = useState(false)
-  const [layoutMode, setLayoutMode] = useState<'carousel' | 'list'>('carousel')
   const [requests, setRequests] = useState<EmergencyRequest[]>([])
   const [modalOpen, setModalOpen] = useState(false)
   const [expandedId, setExpandedId] = useState<string | null>(null)
-  const [selectedEmailFilter, setSelectedEmailFilter] = useState<string>('AUTO')
   
   // Official Dispatch Email Memo Modal
   const [emailMemoRequest, setEmailMemoRequest] = useState<EmergencyRequest | null>(null)
   const [emailSending, setEmailSending] = useState<boolean>(false)
-
-  // Discovered emails across sessions
-  const [knownEmails, setKnownEmails] = useState<string[]>([])
 
   // Carousel scroll navigation ref & state
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeCardIndex, setActiveCardIndex] = useState(0)
 
   const refresh = () => {
-    const known = getAllKnownRequesterEmails()
     const all = getAllRequests()
-    setKnownEmails(known)
-
-    // Determine target email for filtering
-    let primary = ''
-    try {
-      const saved = localStorage.getItem('safeground_primary_personal_user')
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (parsed.email) primary = parsed.email.trim().toLowerCase()
-      }
-    } catch {}
-
-    const activeUserEmail = user?.email?.trim().toLowerCase() || ''
-    const currentFilter = selectedEmailFilter
-
-    let filtered: EmergencyRequest[] = []
-
-    if (currentFilter === 'ALL') {
-      filtered = all
-    } else if (currentFilter !== 'AUTO') {
-      filtered = all.filter(r => (r.requesterEmail || '').trim().toLowerCase() === currentFilter.toLowerCase())
-    } else {
-      // AUTO mode: match active user email, primary email, or user.id
-      filtered = all.filter(r => {
-        const reqEmail = (r.requesterEmail || '').trim().toLowerCase()
-        if (activeUserEmail && reqEmail === activeUserEmail) return true
-        if (primary && reqEmail === primary) return true
-        if (user && r.userId === user.id) return true
-        return false
-      })
-
-      // If nothing found in AUTO and user is in demo citizen persona, fall back to showing requests from any known personal email
-      if (filtered.length === 0 && known.length > 0) {
-        filtered = all.filter(r => known.includes((r.requesterEmail || '').trim().toLowerCase()))
-      }
-
-      // If still empty, show all non-authority requests for demonstration
-      if (filtered.length === 0) {
-        filtered = all.filter(r => !r.requesterEmail.includes('@bbmp.gov.in') && !r.requesterEmail.includes('@ksndmc.'))
-      }
-    }
-
-    setRequests(filtered)
+    setRequests(all)
   }
 
   useEffect(() => {
@@ -100,7 +48,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
     return () => {
       unsubscribeReq()
     }
-  }, [user, selectedEmailFilter])
+  }, [user])
 
   const handleOpenModal = () => {
     playClickSound()
@@ -143,42 +91,6 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
     scrollToCard(Math.min(displayedRequests.length - 1, activeCardIndex + 1))
   }
 
-  if (isDismissed) {
-    return (
-      <div style={{
-        padding: '12px 18px',
-        background: '#FFFFFF',
-        border: '1px dashed #CBD5E1',
-        borderRadius: 12,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
-        marginBottom: 16,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#64748B' }}>
-          <Bed size={16} color="#059669" />
-          <span><b>Hospital Bed Allocation & Dispatch</b> tracker is minimized</span>
-        </div>
-        <button
-          onClick={() => { playClickSound(); setIsDismissed(false); }}
-          style={{
-            padding: '5px 12px',
-            borderRadius: 7,
-            background: '#ECFDF5',
-            border: '1px solid #A7F3D0',
-            fontSize: 11.5,
-            fontWeight: 700,
-            color: '#059669',
-            cursor: 'pointer',
-          }}
-        >
-          Restore View
-        </button>
-      </div>
-    )
-  }
-
   return (
     <div className="bento-card" style={{ position: 'relative', overflow: 'hidden', padding: '16px 18px' }}>
       {/* ─── Top Header & Email Selector ──────────────────────── */}
@@ -211,7 +123,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
           </p>
         </div>
 
-        {/* Action Button & Email Scope Selector */}
+        {/* Action Button */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           <motion.button
             whileHover={{ scale: 1.02 }}
@@ -236,59 +148,10 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
             <PlusCircle size={13} />
             <span>Request Beds / Supplies</span>
           </motion.button>
-
-          {/* Email View Switcher */}
-          <select
-            value={selectedEmailFilter}
-            onChange={e => setSelectedEmailFilter(e.target.value)}
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid #CBD5E1',
-              borderRadius: 7,
-              padding: '4px 6px',
-              color: '#0F172A',
-              fontSize: 10.5,
-              fontWeight: 600,
-              cursor: 'pointer',
-              maxWidth: '150px',
-            }}
-            title="Filter by email"
-          >
-            <option value="AUTO">
-              My Requests ({activeEmailDisplay.split('@')[0]})
-            </option>
-            {knownEmails.map(em => (
-              <option key={em} value={em}>
-                {em}
-              </option>
-            ))}
-            <option value="ALL">All Items (Audit)</option>
-          </select>
-
-          {/* Optional Dismiss button */}
-          <button
-            onClick={() => { playClickSound(); setIsDismissed(true); }}
-            title="Minimize Hospital Bed Tracker"
-            style={{
-              background: 'transparent',
-              border: '1px solid #CBD5E1',
-              borderRadius: 7,
-              padding: '4px 8px',
-              color: '#64748B',
-              fontSize: 11,
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 3,
-            }}
-          >
-            <span>Hide</span>
-          </button>
         </div>
       </div>
 
-      {/* ─── Layout Mode & Summary Sub-bar (Active Section Removed) ─── */}
+      {/* ─── Summary Sub-bar ─── */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -314,53 +177,6 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
             All requests unified in real-time
           </span>
         </div>
-
-        {/* Right: Layout Mode Switcher (⇄ Swipe Cards vs ☰ Stack List) */}
-        {displayedRequests.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, background: '#F1F5F9', padding: 2, borderRadius: 8 }}>
-            <button
-              onClick={() => { playClickSound(); setLayoutMode('carousel'); }}
-              title="Swipe Cards horizontally (Space-saving)"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '4px 8px',
-                borderRadius: 6,
-                border: 'none',
-                background: layoutMode === 'carousel' ? '#FFFFFF' : 'transparent',
-                color: layoutMode === 'carousel' ? '#059669' : 'var(--tx-muted)',
-                fontSize: 10.5,
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: layoutMode === 'carousel' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-              }}
-            >
-              <span>⇄ Swipe Cards</span>
-            </button>
-            <button
-              onClick={() => { playClickSound(); setLayoutMode('list'); }}
-              title="View as vertical stack"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '4px 8px',
-                borderRadius: 6,
-                border: 'none',
-                background: layoutMode === 'list' ? '#FFFFFF' : 'transparent',
-                color: layoutMode === 'list' ? '#059669' : 'var(--tx-muted)',
-                fontSize: 10.5,
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: layoutMode === 'list' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
-              }}
-            >
-              <List size={12} />
-              <span>List</span>
-            </button>
-          </div>
-        )}
       </div>
 
 
@@ -400,29 +216,21 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
         </div>
       ) : (
         <div>
-          {/* Main Container: Carousel track or Stack list */}
+          {/* Main Container: Space-Saving Horizontal Carousel track */}
           <div
             ref={trackRef}
-            onScroll={layoutMode === 'carousel' ? handleTrackScroll : undefined}
-            className={layoutMode === 'carousel' ? 'citizen-tracker-carousel' : ''}
-            style={
-              layoutMode === 'carousel'
-                ? {
-                    display: 'flex',
-                    gap: 12,
-                    overflowX: 'auto',
-                    scrollSnapType: 'x mandatory',
-                    WebkitOverflowScrolling: 'touch',
-                    paddingBottom: 8,
-                    paddingTop: 2,
-                    scrollbarWidth: 'none',
-                  }
-                : {
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 12,
-                  }
-            }
+            onScroll={handleTrackScroll}
+            className="citizen-tracker-carousel"
+            style={{
+              display: 'flex',
+              gap: 12,
+              overflowX: 'auto',
+              scrollSnapType: 'x mandatory',
+              WebkitOverflowScrolling: 'touch',
+              paddingBottom: 8,
+              paddingTop: 2,
+              scrollbarWidth: 'none',
+            }}
           >
             {displayedRequests.map(req => {
               const isApproved = req.status === 'APPROVED' || req.status === 'DISPATCHED'
@@ -435,8 +243,8 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
                 <div
                   key={req.id}
                   style={{
-                    flex: layoutMode === 'carousel' ? '0 0 clamp(285px, 84vw, 360px)' : '1 1 auto',
-                    scrollSnapAlign: layoutMode === 'carousel' ? 'start' : undefined,
+                    flex: '0 0 clamp(285px, 84vw, 360px)',
+                    scrollSnapAlign: 'start',
                     background: isApproved
                       ? '#FFFFFF'
                       : isDenied
@@ -705,7 +513,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
           </div>
 
           {/* Carousel Navigation Controller & Indicators */}
-          {layoutMode === 'carousel' && displayedRequests.length > 1 && (
+          {displayedRequests.length > 1 && (
             <div style={{
               display: 'flex',
               alignItems: 'center',

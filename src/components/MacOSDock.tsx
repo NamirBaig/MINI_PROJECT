@@ -24,16 +24,32 @@ interface DockItemProps {
 function MagnifiedDockItem({ mouseX, path, label, icon: Icon, isActive }: DockItemProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [hovered, setHovered] = useState(false)
+  const centerCoord = useRef<number>(0)
 
-  // Distance from mouse to icon center
+  const measureCenter = () => {
+    if (ref.current) {
+      const bounds = ref.current.getBoundingClientRect()
+      centerCoord.current = bounds.x + bounds.width / 2
+    }
+  }
+
+  // Measure center once and update on resize - zero layout thrashing during mouse movements
+  React.useEffect(() => {
+    measureCenter()
+    window.addEventListener('resize', measureCenter, { passive: true })
+    return () => window.removeEventListener('resize', measureCenter)
+  }, [])
+
+  // Zero-lag distance calculation using in-memory center position
   const distance = useTransform(mouseX, (val: number) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 }
-    return val - bounds.x - bounds.width / 2
+    if (val === Infinity) return 1000
+    if (!centerCoord.current) measureCenter()
+    return val - centerCoord.current
   })
 
-  // Size mapping based on distance (macOS magnification curve)
+  // Smooth responsive spring with optimal damping
   const widthSync = useTransform(distance, [-120, 0, 120], [42, 60, 42])
-  const width = useSpring(widthSync, { mass: 0.1, stiffness: 170, damping: 14 })
+  const width = useSpring(widthSync, { mass: 0.08, stiffness: 220, damping: 18 })
 
   return (
     <Link

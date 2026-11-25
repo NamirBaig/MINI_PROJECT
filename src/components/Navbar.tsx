@@ -59,15 +59,21 @@ export default function Navbar({ user, onSignOut, weather }: NavbarProps) {
 
   // Global edge-hover listener: any time mouse is within 16px of left edge, slide in!
   useEffect(() => {
+    let ticking = false
     const handleMouseMove = (e: MouseEvent) => {
-      if (e.clientX <= 16 && !isPinned) {
-        handleMouseEnter()
-      }
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        if (e.clientX <= 16 && !isPinned) {
+          handleMouseEnter()
+        }
+        ticking = false
+      })
     }
     const handleToggle = () => {
       setIsExpanded(prev => !prev)
     }
-    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
     window.addEventListener('toggle-sidebar', handleToggle)
     return () => {
       window.removeEventListener('mousemove', handleMouseMove)

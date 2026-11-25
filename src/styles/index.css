@@ -773,11 +773,19 @@ html, body, button, a, input, select, textarea {
   background: rgba(0, 0, 0, 0.08);
 }
 
-.macos-dock {
+.macos-dock,
+.mobile-dock {
   transform: translate3d(-50%, 0, 0);
   -webkit-transform: translate3d(-50%, 0, 0);
   backface-visibility: hidden;
-  will-change: transform, width, height;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+
+.mobile-dock-item {
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 /* Responsive Dock Switching: Computer keeps macOS Dock, Mobile gets iPhone Insta Dock */
@@ -966,10 +974,10 @@ html, body, button, a, input, select, textarea {
     bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .floating-relief-container {
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .app-main-content {
-    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(135px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
