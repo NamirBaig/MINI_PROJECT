@@ -21,6 +21,8 @@ export default function MacOSWindowHeader({
   isMinimized = false,
   rightActions,
 }: MacOSWindowHeaderProps) {
+  const [hovered, setHovered] = React.useState(false)
+
   return (
     <div
       className="macos-window-header"
@@ -36,7 +38,11 @@ export default function MacOSWindowHeader({
       }}
     >
       {/* macOS Traffic Lights (🔴 🟡 🟢) */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7, width: 60 }}>
+      <div
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{ display: 'flex', alignItems: 'center', gap: 7, width: 64 }}
+      >
         {/* Red: Close / Dismiss */}
         <motion.button
           whileHover={{ scale: 1.15 }}
@@ -47,8 +53,8 @@ export default function MacOSWindowHeader({
           }}
           title={onClose ? 'Dismiss / Close' : undefined}
           style={{
-            width: 11,
-            height: 11,
+            width: 12,
+            height: 12,
             borderRadius: '50%',
             background: '#FF5F56',
             border: '0.5px solid #E0443E',
@@ -57,8 +63,14 @@ export default function MacOSWindowHeader({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            color: '#4C0000',
+            fontSize: 8,
+            fontWeight: 900,
+            lineHeight: 1,
           }}
-        />
+        >
+          {hovered && <span>✕</span>}
+        </motion.button>
 
         {/* Yellow: Minimize */}
         <motion.button
@@ -70,15 +82,24 @@ export default function MacOSWindowHeader({
           }}
           title={onMinimize ? (isMinimized ? 'Expand' : 'Collapse') : undefined}
           style={{
-            width: 11,
-            height: 11,
+            width: 12,
+            height: 12,
             borderRadius: '50%',
             background: '#FFBD2E',
             border: '0.5px solid #DEA123',
             cursor: onMinimize ? 'pointer' : 'default',
             padding: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#5C3C00',
+            fontSize: 8,
+            fontWeight: 900,
+            lineHeight: 1,
           }}
-        />
+        >
+          {hovered && <span>{isMinimized ? '+' : '–'}</span>}
+        </motion.button>
 
         {/* Green: Maximize / Theater Mode */}
         <motion.button
@@ -90,15 +111,24 @@ export default function MacOSWindowHeader({
           }}
           title={onMaximize ? 'Toggle Theater Mode' : undefined}
           style={{
-            width: 11,
-            height: 11,
+            width: 12,
+            height: 12,
             borderRadius: '50%',
             background: '#27C93F',
             border: '0.5px solid #1AAB29',
             cursor: onMaximize ? 'pointer' : 'default',
             padding: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#00330A',
+            fontSize: 7,
+            fontWeight: 900,
+            lineHeight: 1,
           }}
-        />
+        >
+          {hovered && <span>⤢</span>}
+        </motion.button>
       </div>
 
       {/* Centered Window Title */}

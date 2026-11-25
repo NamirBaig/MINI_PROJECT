@@ -655,6 +655,14 @@ html, body, button, a, input, select, textarea {
   .mobile-header {
     display: flex !important;
   }
+  @media (max-width: 360px) {
+    .mobile-header-username {
+      display: none !important;
+    }
+    .brand-subtitle {
+      display: none !important;
+    }
+  }
   .bento-card,
   .glass-panel,
   .riskmap-controls-bar {
