@@ -39,16 +39,17 @@ export default function MobileDock() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 6,
-        padding: '6px 12px',
-        background: 'rgba(255, 255, 255, 0.94)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        borderRadius: 22,
-        border: '1px solid #E2E8F0',
-        boxShadow: '0 12px 36px -4px rgba(15, 23, 42, 0.12), 0 2px 8px -1px rgba(15, 23, 42, 0.04)',
-        maxWidth: 'calc(100vw - 32px)',
+        gap: 4,
+        padding: '5px 8px',
+        background: 'rgba(255, 255, 255, 0.85)',
+        backdropFilter: 'blur(25px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(25px) saturate(180%)',
+        borderRadius: 24,
+        border: '0.5px solid rgba(60, 60, 67, 0.15)',
+        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04)',
+        maxWidth: 'calc(100vw - 20px)',
         width: 'max-content',
+        boxSizing: 'border-box',
       }}
     >
       {dockNavItems.map(({ path, label, icon: Icon }) => {
@@ -63,22 +64,23 @@ export default function MobileDock() {
             <motion.div
               whileHover={{ scale: 1.08, y: -2 }}
               whileTap={{ scale: 0.94 }}
+              className="mobile-dock-item"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 3,
-                color: isActive ? '#059669' : '#64748B',
-                padding: '6px 12px',
+                gap: 2,
+                color: isActive ? '#34C759' : '#8E8E93',
+                padding: '5px 9px',
                 borderRadius: 14,
-                background: isActive ? '#ECFDF5' : 'transparent',
-                border: isActive ? '1px solid #A7F3D0' : '1px solid transparent',
+                background: isActive ? 'rgba(52, 199, 89, 0.12)' : 'transparent',
+                border: isActive ? '0.5px solid rgba(52, 199, 89, 0.3)' : '0.5px solid transparent',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
               }}
             >
-              <Icon size={18} strokeWidth={isActive ? 2.4 : 2} />
-              <span style={{ fontSize: 10, fontWeight: isActive ? 700 : 500, letterSpacing: 0.2 }}>
+              <Icon size={17} strokeWidth={isActive ? 2.4 : 2} />
+              <span style={{ fontSize: 9.5, fontWeight: isActive ? 700 : 500, letterSpacing: 0.1, whiteSpace: 'nowrap' }}>
                 {label}
               </span>
             </motion.div>

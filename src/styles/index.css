@@ -1,53 +1,64 @@
 /* ============================================================
-   SafeGround – Luminous Modern & Human-Crafted Light Theme
-   Inspired by Stripe, Linear Light, Apple Maps & Citymapper
+   SafeGround – Apple UI / iOS Human Interface Inspired Theme
    ============================================================ */
 
 :root {
   box-sizing: border-box;
 
-  /* Luminous Porcelain & Clean Canvas Palette */
-  --bg: #F8FAFC;
-  --bg-deep: #F1F5F9;
+  /* Apple iOS System Palette */
+  --bg: #F2F2F7;
+  --bg-deep: #E5E5EA;
   --surf: #FFFFFF;
-  --surf2: #F8FAFC;
-  --surf-glass: rgba(255, 255, 255, 0.88);
+  --surf2: #FFFFFF;
+  --surf-glass: rgba(255, 255, 255, 0.85);
   --surf-glass-card: rgba(255, 255, 255, 0.94);
 
-  /* Natural Botanical Emerald & Human Civic Accents */
-  --pri: #059669;
-  --pri-glow: rgba(5, 150, 105, 0.15);
-  --pri-neon: #047857;
-  --pri-light: #10B981;
-  --sec: #0D9488;
-  --accent-lime: #65A30D;
-  --accent-cyan: #0284C7;
+  /* Apple System Accent Colors */
+  --pri: #34C759;
+  --pri-glow: rgba(52, 199, 89, 0.18);
+  --pri-neon: #28CD41;
+  --pri-light: #34C759;
+  --sec: #007AFF;
+  --accent-lime: #34C759;
+  --accent-cyan: #30B0C7;
 
-  /* Status Colors - Clear & Trustworthy */
-  --warn: #D97706;
-  --warn-bg: #FEF3C7;
-  --dan: #DC2626;
-  --dan-bg: #FEE2E2;
-  --info: #2563EB;
-  --low: #059669;
-  --low-bg: #D1FAE5;
+  /* Apple iOS Vivid Semantics */
+  --apple-blue: #007AFF;
+  --apple-green: #34C759;
+  --apple-red: #FF3B30;
+  --apple-orange: #FF9500;
+  --apple-yellow: #FFCC00;
+  --apple-teal: #30B0C7;
+  --apple-indigo: #5856D6;
+  --apple-purple: #AF52DE;
+  --apple-pink: #FF2D55;
 
-  /* Typography - High Contrast Slate & Charcoal */
-  --tx: #0F172A;
-  --tx-dim: #475569;
-  --tx-muted: #64748B;
+  /* Status Colors */
+  --warn: #FF9500;
+  --warn-bg: #FFF8EB;
+  --dan: #FF3B30;
+  --dan-bg: #FFF2F2;
+  --info: #007AFF;
+  --low: #34C759;
+  --low-bg: #F2FBF5;
+
+  /* Typography - Apple SF Pro Hierarchy */
+  --tx: #000000;
+  --tx-dim: #3C3C43;
+  --tx-muted: #8E8E93;
   --pri-tx: #FFFFFF;
 
   /* Borders & Shadows */
-  --border-glass: rgba(0, 0, 0, 0.08);
-  --border-glass-bright: rgba(0, 0, 0, 0.12);
-  --border-glow: rgba(5, 150, 105, 0.2);
-  --ln: #E2E8F0;
+  --border-glass: rgba(60, 60, 67, 0.08);
+  --border-glass-bright: rgba(60, 60, 67, 0.15);
+  --border-glow: rgba(52, 199, 89, 0.2);
+  --ln: rgba(60, 60, 67, 0.12);
 
-  --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
-  --radius: 18px;
-  --radius-sm: 10px;
+  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  --radius: 20px;
+  --radius-sm: 12px;
 
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -126,26 +137,26 @@
   box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
 }
 
-/* Clean Luminous Bento Card */
+/* Clean Apple UI Squircle Bento Card */
 .bento-card {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 0.5px solid rgba(60, 60, 67, 0.12);
   border-radius: var(--radius);
-  padding: 28px;
+  padding: 24px;
   position: relative;
   overflow: hidden;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
-  box-shadow: 0 2px 12px -2px rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bento-card:hover {
-  transform: translate3d(0, -2px, 0);
-  border-color: #CBD5E1;
-  box-shadow: 0 12px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+  transform: translate3d(0, -1.5px, 0);
+  border-color: rgba(60, 60, 67, 0.22);
+  box-shadow: 0 8px 24px -2px rgba(0, 0, 0, 0.06), 0 2px 6px 0 rgba(0, 0, 0, 0.03);
 }
 
 /* Subtle Accent Text */
@@ -637,13 +648,96 @@ html, body, button, a, input, select, textarea {
 }
 
 @media (max-width: 768px) {
+  .executive-topbar {
+    display: none !important;
+  }
+  .mobile-header {
+    display: flex !important;
+  }
   .bento-card,
   .glass-panel,
-  .riskmap-controls-bar,
-  .executive-topbar,
-  .mobile-header-bar {
+  .riskmap-controls-bar {
     backdrop-filter: blur(12px) !important;
     -webkit-backdrop-filter: blur(12px) !important;
+  }
+  .floating-relief-container {
+    display: none !important;
+  }
+  .leftmost-hover-trigger {
+    display: none !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-header {
+    display: none !important;
+  }
+}
+
+/* Responsive Cockpit & Metrics Grid (Apple Control Center Style) */
+.cockpit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.cockpit-tile {
+  background: #FFFFFF !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.12) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02) !important;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease !important;
+}
+
+.cockpit-tile:active {
+  transform: scale(0.96) !important;
+}
+
+@media (max-width: 767px) {
+  .cockpit-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+  .cockpit-tile {
+    padding: 12px 12px !important;
+    gap: 10px !important;
+    border-radius: 16px !important;
+  }
+  .cockpit-tile-icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 9px !important;
+  }
+  .cockpit-tile-title {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    letter-spacing: -0.2px !important;
+  }
+  .cockpit-tile-desc {
+    font-size: 10px !important;
+    color: #8E8E93 !important;
+    margin-top: 1px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+  }
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 767px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+  .metric-grid .bento-card {
+    padding: 14px 16px !important;
   }
 }
 

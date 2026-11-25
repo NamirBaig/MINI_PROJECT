@@ -178,7 +178,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
         </div>
 
         {/* Action Button & Email Scope Selector */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, maxWidth: '100%' }}>
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
@@ -199,7 +199,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
           </motion.button>
 
           {/* Email View Switcher */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, flexWrap: 'wrap', maxWidth: '100%' }}>
             <span style={{ color: 'var(--tx-muted)' }}>Tracking Email:</span>
             <select
               value={selectedEmailFilter}
@@ -213,6 +213,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
                 fontSize: 11,
                 fontWeight: 700,
                 cursor: 'pointer',
+                maxWidth: '220px',
               }}
             >
               <option value="AUTO">
@@ -239,26 +240,28 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
         borderBottom: '1px solid #E2E8F0',
         paddingBottom: 10,
         marginBottom: 16,
+        overflowX: 'auto',
       }}>
         <button
           onClick={() => { playClickSound(); setActiveTab('live'); }}
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 7,
-            padding: '8px 16px',
+            gap: 6,
+            padding: '7px 14px',
             borderRadius: 8,
             border: activeTab === 'live' ? '1px solid #059669' : '1px solid #E2E8F0',
             background: activeTab === 'live' ? '#ECFDF5' : '#FFFFFF',
             color: activeTab === 'live' ? '#059669' : 'var(--tx-muted)',
-            fontSize: 12.5,
+            fontSize: 12,
             fontWeight: 800,
             cursor: 'pointer',
             transition: 'all 0.15s ease',
+            whiteSpace: 'nowrap',
           }}
         >
-          <Truck size={15} />
-          <span>Active Tracking ({activeRequests.length})</span>
+          <Truck size={14} />
+          <span>Active ({activeRequests.length})</span>
         </button>
 
         <button
@@ -266,20 +269,21 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 7,
-            padding: '8px 16px',
+            gap: 6,
+            padding: '7px 14px',
             borderRadius: 8,
             border: activeTab === 'history' ? '1px solid #059669' : '1px solid #E2E8F0',
             background: activeTab === 'history' ? '#ECFDF5' : '#FFFFFF',
             color: activeTab === 'history' ? '#059669' : 'var(--tx-muted)',
-            fontSize: 12.5,
+            fontSize: 12,
             fontWeight: 800,
             cursor: 'pointer',
             transition: 'all 0.15s ease',
+            whiteSpace: 'nowrap',
           }}
         >
-          <Clock size={15} />
-          <span>📜 Complete Request & Dispatch History ({requests.length})</span>
+          <Clock size={14} />
+          <span>History ({requests.length})</span>
         </button>
       </div>
 

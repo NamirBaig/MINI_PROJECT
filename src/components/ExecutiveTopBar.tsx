@@ -70,6 +70,8 @@ export default function ExecutiveTopBar({ user, onSignOut, weather }: ExecutiveT
       className="executive-topbar"
       style={{
         height: '42px',
+        maxWidth: '100vw',
+        overflowX: 'auto',
         background: '#FFFFFF',
         borderBottom: '1px solid #E2E8F0',
         display: 'flex',

@@ -178,55 +178,56 @@ export default function Navbar({ user, onSignOut, weather }: NavbarProps) {
             style={{
               position: 'fixed',
               inset: 0,
-              top: 42,
-              background: 'rgba(15, 23, 42, 0.12)',
-              backdropFilter: 'blur(2px)',
-              zIndex: 94,
+              background: 'rgba(15, 23, 42, 0.25)',
+              backdropFilter: 'blur(3px)',
+              WebkitBackdropFilter: 'blur(3px)',
+              zIndex: 98,
             }}
           />
         )}
       </AnimatePresence>
 
-      {/* ─── Desktop Clean White Sidebar Drawer (Hover-Activated) ────────── */}
+      {/* ─── Clean White Sidebar Drawer ────────── */}
       <motion.aside
         className="desktop-sidebar"
         initial={false}
         animate={{
-          x: isExpanded || isPinned ? 0 : -290,
+          x: isExpanded || isPinned ? 0 : -300,
         }}
         transition={{ type: 'spring', damping: 28, stiffness: 260 }}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         style={{
-          width: '280px',
-          height: 'calc(100vh - 42px)',
+          width: '290px',
+          maxWidth: '85vw',
+          height: '100vh',
           position: 'fixed',
           left: 0,
-          top: '42px',
+          top: 0,
           background: '#FFFFFF',
           color: '#0F172A',
           display: 'flex',
           flexDirection: 'column',
           borderRight: '1px solid #E2E8F0',
           boxShadow: isExpanded || isPinned
-            ? '4px 0 32px rgba(15, 23, 42, 0.12), 1px 0 4px rgba(15, 23, 42, 0.04)'
+            ? '6px 0 36px rgba(15, 23, 42, 0.16), 1px 0 4px rgba(15, 23, 42, 0.04)'
             : 'none',
-          zIndex: 95,
+          zIndex: 100,
           overflowY: 'auto',
           overflowX: 'hidden',
         }}
       >
         {/* Brand / Logo */}
-        <div style={{ padding: '18px 20px 14px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ padding: '16px 18px 14px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Link
             to="/"
             onClick={handleNavClick}
-            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12 }}
+            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 10 }}
           >
             <div style={{
-              width: 36,
-              height: 36,
-              borderRadius: 10,
+              width: 34,
+              height: 34,
+              borderRadius: 8,
               background: '#059669',
               display: 'flex',
               alignItems: 'center',
@@ -234,43 +235,70 @@ export default function Navbar({ user, onSignOut, weather }: NavbarProps) {
               flexShrink: 0,
               boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
             }}>
-              <ShieldCheck size={20} color="#FFFFFF" strokeWidth={2.3} />
+              <ShieldCheck size={19} color="#FFFFFF" strokeWidth={2.3} />
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: -0.3, color: '#0F172A', lineHeight: 1.1 }}>
+              <div style={{ fontSize: 14.5, fontWeight: 800, letterSpacing: -0.3, color: '#0F172A', lineHeight: 1.1 }}>
                 SafeGround
               </div>
-              <div style={{ fontSize: 9.5, color: '#059669', letterSpacing: 0.5, marginTop: 3, fontWeight: 600 }}>
+              <div style={{ fontSize: 9, color: '#059669', letterSpacing: 0.5, marginTop: 2, fontWeight: 700 }}>
                 BENGALURU RESILIENCE
               </div>
             </div>
           </Link>
 
-          {/* Pin toggle button */}
-          <motion.button
-            whileHover={{ scale: 1.08, background: '#F1F5F9' }}
-            whileTap={{ scale: 0.94 }}
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              playClickSound()
-              setIsPinned(p => !p)
-            }}
-            title={isPinned ? 'Unpin Sidebar (Auto-hide on leave)' : 'Pin Sidebar (Lock open)'}
-            style={{
-              background: isPinned ? '#ECFDF5' : 'transparent',
-              border: isPinned ? '1px solid #A7F3D0' : '1px solid transparent',
-              borderRadius: 6,
-              padding: '5px',
-              cursor: 'pointer',
-              color: isPinned ? '#059669' : '#94A3B8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {isPinned ? <Pin size={14} /> : <PinOff size={14} />}
-          </motion.button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {/* Pin toggle button */}
+            <motion.button
+              whileHover={{ scale: 1.08, background: '#F1F5F9' }}
+              whileTap={{ scale: 0.94 }}
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                playClickSound()
+                setIsPinned(p => !p)
+              }}
+              title={isPinned ? 'Unpin Sidebar' : 'Pin Sidebar'}
+              style={{
+                background: isPinned ? '#ECFDF5' : 'transparent',
+                border: isPinned ? '1px solid #A7F3D0' : '1px solid transparent',
+                borderRadius: 6,
+                padding: '5px',
+                cursor: 'pointer',
+                color: isPinned ? '#059669' : '#94A3B8',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {isPinned ? <Pin size={14} /> : <PinOff size={14} />}
+            </motion.button>
+
+            {/* Close button for mobile accessibility */}
+            <motion.button
+              whileHover={{ scale: 1.08, background: '#FEE2E2' }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => {
+                playClickSound()
+                setIsExpanded(false)
+                setIsPinned(false)
+              }}
+              title="Close Navigation"
+              style={{
+                background: '#F8FAFC',
+                border: '1px solid #E2E8F0',
+                borderRadius: 6,
+                padding: '5px',
+                cursor: 'pointer',
+                color: '#64748B',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <X size={15} />
+            </motion.button>
+          </div>
         </div>
 
         {/* Live Weather Indicator Card */}

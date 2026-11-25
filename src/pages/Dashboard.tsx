@@ -561,118 +561,118 @@ export default function Dashboard({ weatherData }: DashboardProps) {
 
         {/* 1. CITIZEN COCKPIT */}
         {currentRole === 'citizen' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+          <div className="cockpit-grid">
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={triggerSosBroadcast}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #FECACA', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(220, 38, 38, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
-                <AlertOctagon size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#FFF2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FF3B30', flexShrink: 0 }}>
+                <AlertOctagon size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#DC2626' }}>SOS Emergency Beacon</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Transmit flood distress to 1533</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>SOS Beacon</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Transmit to 1533</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playClickSound(); setReportModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #BFDBFE', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(37, 99, 235, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', flexShrink: 0 }}>
-                <Waves size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#F0F6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#007AFF', flexShrink: 0 }}>
+                <Waves size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#2563EB' }}>Report Waterlogging</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Crowdsource localized flood depth</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Report Flood</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Log street water depth</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playClickSound(); setUnderpassDrawerOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #A7F3D0', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(5, 150, 105, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', flexShrink: 0 }}>
-                <Compass size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#F2FBF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#34C759', flexShrink: 0 }}>
+                <Compass size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#047857' }}>Commuter Underpass Radar</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Live status of Silk Board & Hebbal</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Underpass Radar</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Silk Board & Hebbal</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playClickSound(); setGobagModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #FDE68A', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(217, 119, 6, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706', flexShrink: 0 }}>
-                <CheckSquare size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#FFF8EB', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FF9500', flexShrink: 0 }}>
+                <CheckSquare size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#B45309' }}>Family Go-Bag Checklist</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Check emergency kit readiness</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Go-Bag Kit</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Emergency readiness</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playAlertSound(); setEmergencyModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #FBCFE8', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(219, 39, 119, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FCE7F3', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DB2777', flexShrink: 0 }}>
-                <Building2 size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#FFF0F3', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FF2D55', flexShrink: 0 }}>
+                <Building2 size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#BE185D' }}>Request Beds & Relief</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>ICU/Oxygen beds, water, boats</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Beds & Relief</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>ICU beds, water, boats</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playClickSound(); setDonationModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #A7F3D0', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(5, 150, 105, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', flexShrink: 0 }}>
-                <HeartPulse size={20} color="#059669" />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#F0FAFA', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#30B0C7', flexShrink: 0 }}>
+                <HeartPulse size={20} color="#30B0C7" />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#047857' }}>Contribute to Disaster Relief</div>
-                <div style={{ fontSize: 11, color: '#64748B' }}>80G Tax Exemption Certified</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Relief Fund</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>80G Tax Exemption</div>
               </div>
             </motion.button>
           </div>
@@ -876,118 +876,118 @@ export default function Dashboard({ weatherData }: DashboardProps) {
 
         {/* 2. UNIFIED AUTHORITY OPERATIONS COCKPIT */}
         {isAuthority && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+          <div className="cockpit-grid">
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playAlertSound(); setBoatModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #FECACA', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(220, 38, 38, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
-                <LifeBuoy size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#FFF2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FF3B30', flexShrink: 0 }}>
+                <LifeBuoy size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#DC2626' }}>Dispatch NDRF Boats</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Deploy motorized rescue craft</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Dispatch Boats</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Deploy rescue craft</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playClickSound(); setPumpModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #BFDBFE', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(37, 99, 235, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', flexShrink: 0 }}>
-                <Truck size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#F0F6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#007AFF', flexShrink: 0 }}>
+                <Truck size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#2563EB' }}>Deploy 500 GPM Pump</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Dewater flooded underpasses</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Deploy Pump</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Dewater underpasses</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playClickSound(); setSluiceModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #BAE6FD', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(2, 132, 199, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284C7', flexShrink: 0 }}>
-                <Waves size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#F0FAFA', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#30B0C7', flexShrink: 0 }}>
+                <Waves size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0369A1' }}>Authorize Sluice Release</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Amanikere & Bellandur buffer</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Sluice Release</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Amanikere buffer</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playAlertSound(); setBulletinModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #FECACA', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(220, 38, 38, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
-                <Radio size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#FAF5FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#AF52DE', flexShrink: 0 }}>
+                <Radio size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#DC2626' }}>Broadcast Flood Advisory</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Issue official citizen alert</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Flood Advisory</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Issue citizen alert</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playClickSound(); setShelterModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #A7F3D0', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(5, 150, 105, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', flexShrink: 0 }}>
-                <Building2 size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#F2FBF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#34C759', flexShrink: 0 }}>
+                <Building2 size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#047857' }}>Activate Relief Shelter</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Open BBMP Community Halls</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Relief Shelter</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Open Community Halls</div>
               </div>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => { playAlertSound(); setTrafficModalOpen(true); }}
+              className="cockpit-tile"
               style={{
-                display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 12,
-                background: '#FFFFFF', border: '1px solid #FDE68A', color: '#0F172A', cursor: 'pointer', textAlign: 'left',
-                boxShadow: '0 1px 3px rgba(217, 119, 6, 0.08)',
+                display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18,
+                background: '#FFFFFF', border: '0.5px solid rgba(60, 60, 67, 0.12)', color: '#000000', cursor: 'pointer', textAlign: 'left',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706', flexShrink: 0 }}>
-                <ShieldAlert size={22} />
+              <div className="cockpit-tile-icon" style={{ width: 38, height: 38, borderRadius: 10, background: '#FFF8EB', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FF9500', flexShrink: 0 }}>
+                <ShieldAlert size={20} />
               </div>
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#B45309' }}>Order Traffic Barricade</div>
-                <div style={{ fontSize: 11.5, color: '#64748B' }}>Divert flooded traffic lines</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Barricade</div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>Divert traffic lines</div>
               </div>
             </motion.button>
           </div>
@@ -1034,11 +1034,7 @@ export default function Dashboard({ weatherData }: DashboardProps) {
       </div>
 
       {/* ─── ROLE-SPECIFIC METRIC COCKPIT CARDS ───────────────── */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        gap: 18,
-      }}>
+      <div className="metric-grid">
         {/* CITIZEN METRIC CARDS */}
         {currentRole === 'citizen' && (
           <>
