@@ -35,6 +35,7 @@ import {
   type DivyangjanLifelineEvent
 } from '../services/divyangjanService'
 import { SpotlightCard, DecryptedText, ShinyText, CountUp, TiltedCard } from '../components/reactbits'
+import MacOSWindowHeader from '../components/MacOSWindowHeader'
 
 interface DashboardProps {
   weatherData: WeatherData
@@ -250,6 +251,7 @@ export default function Dashboard({ weatherData }: DashboardProps) {
   const [liveAdvisories, setLiveAdvisories] = useState<AuthorityAdvisory[]>([])
 
   const [reliefTotals, setReliefTotals] = useState(() => getTotalReliefFunds())
+  const [cockpitCollapsed, setCockpitCollapsed] = useState(false)
 
   useEffect(() => {
     setLiveAdvisories(getAllAdvisories())
@@ -555,13 +557,27 @@ export default function Dashboard({ weatherData }: DashboardProps) {
 
       {/* ─── ROLE-SPECIFIC INTERACTIVE OPERATIONS COCKPIT ──────── */}
       <div>
-        <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--pri)', marginBottom: 8, letterSpacing: 0.6, textTransform: 'uppercase' }}>
-          {isAuthority ? 'AUTHORITY OPERATIONS: UNIFIED BENGALURU DISASTER COMMAND' : 'RESIDENT EMERGENCY COCKPIT'}
-        </div>
-
         {/* 1. CITIZEN COCKPIT */}
         {currentRole === 'citizen' && (
-          <div className="cockpit-grid">
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 20,
+              border: '0.5px solid rgba(60, 60, 67, 0.14)',
+              boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.03)',
+              overflow: 'hidden',
+              marginBottom: 20,
+            }}
+          >
+            <MacOSWindowHeader
+              title="SafeGround Emergency Cockpit — Resident Quick Actions"
+              subtitle="BBMP Urban Hotlines"
+              onMinimize={() => setCockpitCollapsed((prev) => !prev)}
+              isMinimized={cockpitCollapsed}
+            />
+            {!cockpitCollapsed && (
+              <div style={{ padding: '16px' }}>
+                <div className="cockpit-grid">
             <motion.button
               whileTap={{ scale: 0.96 }}
               onClick={triggerSosBroadcast}
@@ -676,7 +692,10 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               </div>
             </motion.button>
           </div>
-        )}
+        </div>
+      )}
+    </div>
+  )}
 
         {/* Real-time Citizen Request Status Tracker */}
         {currentRole === 'citizen' && (
@@ -876,7 +895,25 @@ export default function Dashboard({ weatherData }: DashboardProps) {
 
         {/* 2. UNIFIED AUTHORITY OPERATIONS COCKPIT */}
         {isAuthority && (
-          <div className="cockpit-grid">
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 20,
+              border: '0.5px solid rgba(60, 60, 67, 0.14)',
+              boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.03)',
+              overflow: 'hidden',
+              marginBottom: 20,
+            }}
+          >
+            <MacOSWindowHeader
+              title="SafeGround Command — Unified Operations Cockpit"
+              subtitle="BBMP Hydro-Grid Tactical"
+              onMinimize={() => setCockpitCollapsed((prev) => !prev)}
+              isMinimized={cockpitCollapsed}
+            />
+            {!cockpitCollapsed && (
+              <div style={{ padding: '16px' }}>
+                <div className="cockpit-grid">
             <motion.button
               whileTap={{ scale: 0.96 }}
               onClick={() => { playAlertSound(); setBoatModalOpen(true); }}
@@ -991,7 +1028,10 @@ export default function Dashboard({ weatherData }: DashboardProps) {
               </div>
             </motion.button>
           </div>
-        )}
+        </div>
+      )}
+    </div>
+  )}
 
         {/* Live Authority Resource Request Triage Queue & Requirement Map Radar */}
         {currentRole !== 'citizen' && (

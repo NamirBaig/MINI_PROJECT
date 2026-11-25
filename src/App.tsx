@@ -5,9 +5,9 @@ import { AuthProvider, useAuth } from './hooks/useAuth'
 import { useWeather } from './hooks/useWeather'
 import { ToastProvider, useToast } from './context/ToastContext'
 import Navbar from './components/Navbar'
-import MobileDock from './components/MobileDock'
+import MacOSDock from './components/MacOSDock'
 import MobileHeader from './components/MobileHeader'
-import ExecutiveTopBar from './components/ExecutiveTopBar'
+import MacOSMenuBar from './components/MacOSMenuBar'
 import FloatingReliefWidget from './components/FloatingReliefWidget'
 import { initSupabaseRequestsSync } from './services/requestService'
 import { initSupabaseReliefSync } from './services/incidentAndReliefService'
@@ -89,10 +89,10 @@ function ProtectedLayout({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg)' }}>
       <MobileHeader user={user} onSignOut={handleSignOut} />
-      <ExecutiveTopBar user={user} onSignOut={handleSignOut} weather={weather} />
+      <MacOSMenuBar user={user} onSignOut={handleSignOut} weather={weather} />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <Navbar user={user} onSignOut={handleSignOut} weather={weather} />
-        <MobileDock />
+        <MacOSDock />
         <main className="app-main-content">
           <AnimatePresence mode="wait">
             {children}
