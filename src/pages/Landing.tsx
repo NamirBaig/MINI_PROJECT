@@ -496,55 +496,88 @@ export default function Landing({ weatherData }: LandingProps) {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 20 }}>
-          {/* Bento 1: Safe Route Navigation (Spans 7 cols) */}
-          <div className="bento-card" style={{ gridColumn: 'span 7' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <div className="status-pill" style={{ background: '#ECFDF5', borderColor: '#A7F3D0' }}>
-                <Map size={12} />
-                <span>IN-APP NAVIGATION</span>
+        <div className="platform-tools-grid">
+          {/* Bento 1: Safe Route Navigation (Wide) */}
+          <div className="bento-card platform-tool-card-wide" style={{ padding: 'clamp(18px, 3.5vw, 24px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                <div className="status-pill" style={{ background: '#ECFDF5', borderColor: '#A7F3D0' }}>
+                  <Map size={12} />
+                  <span>IN-APP NAVIGATION</span>
+                </div>
+                <span style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>Multi-Stop • Voice Guided</span>
               </div>
-              <span style={{ fontSize: 12, color: '#64748B' }}>Multi-Stop • Voice Guided</span>
-            </div>
 
-            <h3 style={{ fontSize: 22, fontWeight: 700, color: '#0F172A', margin: '0 0 10px' }}>
-              Flood-Aware Turn-by-Turn Navigation
-            </h3>
-            <p style={{ color: '#475569', fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
-              Add intermediate stops, compare direct vs safe detours, and navigate safely around waterlogged underpasses with voice directions and live road geometry.
-            </p>
+              <h3 style={{ fontSize: 'clamp(18px, 3.2vw, 22px)', fontWeight: 800, color: '#0F172A', margin: '0 0 8px', lineHeight: 1.3 }}>
+                Flood-Aware Turn-by-Turn Navigation
+              </h3>
+              <p style={{ color: '#475569', fontSize: 13.5, lineHeight: 1.6, margin: '0 0 12px' }}>
+                Compute flood-free detours, avoid submerged underpasses, and navigate safely with live BBMP water telemetry and voice directions.
+              </p>
+
+              {/* Visual Micro-Badges for Quick Scannability */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: '#F1F5F9', color: '#1E293B', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  🛣️ Turn-by-Turn Safe Routing
+                </span>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  ⚠️ Avoids 38 Flooded Underpasses
+                </span>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  🔊 Siri Voice Prompts
+                </span>
+              </div>
+            </div>
 
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => handleGatedNav('/risk-map', 'Safe Route Navigation')}
               className="btn-shiny"
-              style={{ padding: '9px 18px', fontSize: 13 }}
+              style={{ padding: '9px 18px', fontSize: 13, width: 'fit-content' }}
             >
               Open Navigation Map <ArrowRight size={14} />
             </motion.button>
           </div>
 
-          {/* Bento 2: Citizen Preparedness & Go-Bag (Spans 5 cols) */}
-          <div className="bento-card" style={{ gridColumn: 'span 5' }}>
-            <div className="status-pill" style={{ background: '#ECFDF5', borderColor: '#A7F3D0', color: '#059669', marginBottom: 16 }}>
-              <CheckSquare size={12} />
-              <span>EMERGENCY CHECKLIST</span>
-            </div>
+          {/* Bento 2: Citizen Preparedness & Go-Bag (Narrow) */}
+          <div className="bento-card platform-tool-card-narrow" style={{ padding: 'clamp(18px, 3.5vw, 24px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                <div className="status-pill" style={{ background: '#ECFDF5', borderColor: '#A7F3D0', color: '#059669' }}>
+                  <CheckSquare size={12} />
+                  <span>EMERGENCY CHECKLIST</span>
+                </div>
+                <span style={{ fontSize: 11.5, color: '#059669', fontWeight: 600 }}>Cloud Progress Saved</span>
+              </div>
 
-            <h3 style={{ fontSize: 20, fontWeight: 700, color: '#0F172A', margin: '0 0 10px' }}>
-              Family Go-Bag & Evacuation Checklist
-            </h3>
-            <p style={{ color: '#475569', fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
-              Customized checklists for apartments, ground floor residences, and senior citizens with cloud progress saving.
-            </p>
+              <h3 style={{ fontSize: 'clamp(18px, 3.2vw, 20px)', fontWeight: 800, color: '#0F172A', margin: '0 0 8px', lineHeight: 1.3 }}>
+                Family Go-Bag & Evacuation Checklist
+              </h3>
+              <p style={{ color: '#475569', fontSize: 13.5, lineHeight: 1.6, margin: '0 0 12px' }}>
+                72-hour survival essentials customized for Bengaluru apartments, ground floor homes, and senior citizens.
+              </p>
+
+              {/* Visual Micro-Badges for Quick Scannability */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: '#F1F5F9', color: '#1E293B', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  🎒 72-Hour Survival Kit
+                </span>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  💧 15L Potable Water
+                </span>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  ☁️ Cloud Sync
+                </span>
+              </div>
+            </div>
 
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => handleGatedNav('/preparedness', 'Family Preparedness & Checklist')}
               className="btn-glass"
-              style={{ width: '100%', justifyContent: 'center' }}
+              style={{ width: '100%', justifyContent: 'center', padding: '9px 18px', fontSize: 13 }}
             >
               Open Checklist <ChevronRight size={14} />
             </motion.button>

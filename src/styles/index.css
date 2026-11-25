@@ -629,6 +629,35 @@ label {
   }
 }
 
+/* Platform Tools Responsive Grid */
+.platform-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+}
+
+.platform-tool-card-wide {
+  grid-column: span 7;
+}
+
+.platform-tool-card-narrow {
+  grid-column: span 5;
+}
+
+@media (max-width: 860px) {
+  .platform-tools-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  .platform-tool-card-wide,
+  .platform-tool-card-narrow {
+    grid-column: span 12 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
 /* High Performance & Smooth 60/120fps Animation Tuning */
 html {
   scroll-behavior: smooth;
