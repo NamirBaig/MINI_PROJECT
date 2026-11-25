@@ -677,6 +677,19 @@ html, body, button, a, input, select, textarea {
   }
 }
 
+/* Citizen Request Tracker Swipe Carousel */
+.citizen-tracker-carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.citizen-tracker-carousel::-webkit-scrollbar {
+  display: none;
+}
+
 @media (min-width: 769px) {
   .mobile-header {
     display: none !important;
