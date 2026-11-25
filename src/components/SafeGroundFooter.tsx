@@ -78,7 +78,7 @@ export default function SafeGroundFooter({ onLifelineClick }: SafeGroundFooterPr
 
   // Click outside to close popovers on mobile / tap
   useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent | TouchEvent) => {
+    const handleOutsideClick = (e: Event) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setActiveMenu(null)
       }

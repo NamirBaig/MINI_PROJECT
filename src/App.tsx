@@ -6,6 +6,7 @@ import { useWeather } from './hooks/useWeather'
 import { ToastProvider, useToast } from './context/ToastContext'
 import Navbar from './components/Navbar'
 import MacOSDock from './components/MacOSDock'
+import MobileDock from './components/MobileDock'
 import MobileHeader from './components/MobileHeader'
 import MacOSMenuBar from './components/MacOSMenuBar'
 import FloatingReliefWidget from './components/FloatingReliefWidget'
@@ -21,6 +22,26 @@ const Preparedness = lazy(() => import('./pages/Preparedness'))
 const Resources = lazy(() => import('./pages/Resources'))
 const YelahankaHub = lazy(() => import('./pages/YelahankaHub'))
 const Auth = lazy(() => import('./pages/Auth'))
+
+// Eagerly pre-warm page chunks for 0ms instantaneous opening across all tabs
+const preloadAllPages = () => {
+  try {
+    import('./pages/Dashboard')
+    import('./pages/YelahankaHub')
+    import('./pages/RiskMap')
+    import('./pages/Climate')
+    import('./pages/Preparedness')
+    import('./pages/Resources')
+  } catch (e) {}
+}
+
+if (typeof window !== 'undefined') {
+  if ('requestIdleCallback' in window) {
+    ;(window as any).requestIdleCallback(preloadAllPages)
+  } else {
+    setTimeout(preloadAllPages, 100)
+  }
+}
 
 // One-time automatic clean-slate purge: resets all user accounts, records, and monotonic counters for a fresh start
 if (typeof window !== 'undefined') {
@@ -63,9 +84,9 @@ if (typeof window !== 'undefined') {
 }
 
 const pageVariants = {
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.32, ease: 'easeOut' } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.18 } },
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.12, ease: 'easeOut' } },
+  exit: { opacity: 0, transition: { duration: 0.04 } },
 }
 
 function ProtectedLayout({ children }: { children: React.ReactNode }) {
@@ -92,9 +113,12 @@ function ProtectedLayout({ children }: { children: React.ReactNode }) {
       <MacOSMenuBar user={user} onSignOut={handleSignOut} weather={weather} />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <Navbar user={user} onSignOut={handleSignOut} weather={weather} />
+        {/* Computer View: Authentic macOS magnifying dock */}
         <MacOSDock />
+        {/* Mobile View: Authentic iPhone Instagram-style floating glass slider dock */}
+        <MobileDock />
         <main className="app-main-content">
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false}>
             {children}
           </AnimatePresence>
         </main>
@@ -149,7 +173,7 @@ function AppRoutes() {
 
   return (
     <Suspense fallback={<LoadingScreen />}>
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false}>
         <Routes>
           {/* Public landing */}
           <Route

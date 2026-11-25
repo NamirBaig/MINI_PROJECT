@@ -780,12 +780,22 @@ html, body, button, a, input, select, textarea {
   will-change: transform, width, height;
 }
 
+/* Responsive Dock Switching: Computer keeps macOS Dock, Mobile gets iPhone Insta Dock */
+@media (min-width: 769px) {
+  .macos-dock {
+    display: flex !important;
+  }
+  .mobile-dock {
+    display: none !important;
+  }
+}
+
 @media (max-width: 768px) {
   .macos-dock {
-    height: 48px !important;
-    padding: 4px 8px !important;
-    gap: 4px !important;
-    border-radius: 20px !important;
+    display: none !important;
+  }
+  .mobile-dock {
+    display: flex !important;
   }
 }
 
