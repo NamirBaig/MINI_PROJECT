@@ -118,19 +118,18 @@ export default function DynamicLandingNavbar({
           transition: 'top 0.2s ease',
         }}
       >
-        <motion.div
-          layout
-          transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+        <div
           style={{
-            background: 'rgba(255, 255, 255, 0.88)',
+            background: 'rgba(255, 255, 255, 0.9)',
             backdropFilter: 'blur(30px) saturate(190%)',
             WebkitBackdropFilter: 'blur(30px) saturate(190%)',
             border: '0.5px solid rgba(60, 60, 67, 0.16)',
-            borderRadius: isExpanded ? 26 : 9999,
+            borderRadius: isExpanded ? 24 : 9999,
             boxShadow: isExpanded
               ? '0 20px 48px -6px rgba(0, 0, 0, 0.14), 0 4px 16px rgba(0, 0, 0, 0.04)'
               : '0 8px 32px -4px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.03)',
             overflow: 'hidden',
+            transition: 'border-radius 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease',
           }}
         >
           {/* Main Top Bar Row */}
@@ -420,17 +419,17 @@ export default function DynamicLandingNavbar({
                 )}
               </div>
 
-              {/* Mobile Dynamic Island Menu Morphing Button */}
+              {/* Apple 3-Dot Menu Morphing Button */}
               <motion.button
-                whileTap={{ scale: 0.9 }}
+                whileTap={{ scale: 0.92 }}
                 onClick={toggleExpand}
                 className="mobile-island-trigger"
-                aria-label={isExpanded ? 'Close navigation sheet' : 'Open dynamic island menu'}
+                aria-label={isExpanded ? 'Close navigation sheet' : 'Open 3-dot navigation menu'}
                 style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 11,
-                  background: isExpanded ? '#000000' : 'rgba(120, 120, 128, 0.1)',
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  background: isExpanded ? '#000000' : 'rgba(120, 120, 128, 0.12)',
                   border: 'none',
                   color: isExpanded ? '#FFFFFF' : '#000000',
                   display: 'flex',
@@ -438,50 +437,38 @@ export default function DynamicLandingNavbar({
                   justifyContent: 'center',
                   cursor: 'pointer',
                   flexShrink: 0,
+                  padding: 0,
                   transition: 'background 0.2s ease, color 0.2s ease',
                 }}
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  {isExpanded ? (
-                    <motion.div
-                      key="close"
-                      initial={{ rotate: -90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: 90, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                    >
-                      <X size={17} strokeWidth={2.4} />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="menu"
-                      initial={{ rotate: 90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: -90, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                    >
-                      <Menu size={17} strokeWidth={2.4} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {isExpanded ? (
+                  <X size={16} strokeWidth={2.4} />
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                    <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'currentColor' }} />
+                    <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'currentColor' }} />
+                    <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'currentColor' }} />
+                  </div>
+                )}
               </motion.button>
             </div>
           </div>
 
           {/* ─── MORPHING EXPANDED SHEET CONTENT (Dynamic Island Extension) ─── */}
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {isExpanded && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   borderTop: '0.5px solid rgba(60, 60, 67, 0.12)',
                   padding: '14px 14px 18px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,
+                  overflow: 'hidden',
                 }}
               >
                 {/* 1. Live Weather Status Capsule */}
@@ -868,7 +855,7 @@ export default function DynamicLandingNavbar({
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
       </header>
     </>
   )
