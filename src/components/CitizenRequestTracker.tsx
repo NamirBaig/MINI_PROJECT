@@ -28,7 +28,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
   const { user } = useAuth()
   const toast = useToast()
 
-  const [activeTab, setActiveTab] = useState<'live' | 'history'>('live')
+  const [isDismissed, setIsDismissed] = useState(false)
   const [layoutMode, setLayoutMode] = useState<'carousel' | 'list'>('carousel')
   const [requests, setRequests] = useState<EmergencyRequest[]>([])
   const [modalOpen, setModalOpen] = useState(false)
@@ -114,9 +114,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
   const activeEmailDisplay = user?.email || 'Registered Citizen'
   const pendingCount = requests.filter(r => r.status === 'PENDING').length
   const arrivingCount = requests.filter(r => r.status === 'APPROVED' || r.status === 'DISPATCHED').length
-  const activeRequests = requests.filter(r => r.status === 'PENDING' || r.status === 'APPROVED' || r.status === 'DISPATCHED')
-
-  const displayedRequests = activeTab === 'live' ? activeRequests : requests
+  const displayedRequests = requests
 
   // Carousel scroll helpers
   const handleTrackScroll = () => {
@@ -145,6 +143,42 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
     scrollToCard(Math.min(displayedRequests.length - 1, activeCardIndex + 1))
   }
 
+  if (isDismissed) {
+    return (
+      <div style={{
+        padding: '12px 18px',
+        background: '#FFFFFF',
+        border: '1px dashed #CBD5E1',
+        borderRadius: 12,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        marginBottom: 16,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#64748B' }}>
+          <Bed size={16} color="#059669" />
+          <span><b>Hospital Bed Allocation & Dispatch</b> tracker is minimized</span>
+        </div>
+        <button
+          onClick={() => { playClickSound(); setIsDismissed(false); }}
+          style={{
+            padding: '5px 12px',
+            borderRadius: 7,
+            background: '#ECFDF5',
+            border: '1px solid #A7F3D0',
+            fontSize: 11.5,
+            fontWeight: 700,
+            color: '#059669',
+            cursor: 'pointer',
+          }}
+        >
+          Restore View
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="bento-card" style={{ position: 'relative', overflow: 'hidden', padding: '16px 18px' }}>
       {/* ─── Top Header & Email Selector ──────────────────────── */}
@@ -167,38 +201,6 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
               <HeartPulse size={12} color="#059669" />
               EMERGENCY RESOURCE TRACKER
             </span>
-
-            {arrivingCount > 0 && (
-              <span style={{
-                fontSize: 10.5,
-                fontWeight: 700,
-                padding: '2px 8px',
-                borderRadius: 12,
-                background: '#ECFDF5',
-                color: '#059669',
-                border: '1px solid #A7F3D0',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-              }}>
-                <span className="live-dot" style={{ background: '#10B981', width: 6, height: 6 }} />
-                {arrivingCount} Arriving Soon
-              </span>
-            )}
-
-            {pendingCount > 0 && (
-              <span style={{
-                fontSize: 10.5,
-                fontWeight: 700,
-                padding: '2px 8px',
-                borderRadius: 12,
-                background: '#FEF3C7',
-                color: '#D97706',
-                border: '1px solid #FDE68A',
-              }}>
-                {pendingCount} Pending Triage
-              </span>
-            )}
           </div>
 
           <h2 style={{ margin: 0, fontSize: 'clamp(16px, 3.5vw, 19px)', fontWeight: 700, color: 'var(--tx)', letterSpacing: -0.3 }}>
@@ -253,7 +255,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
             title="Filter by email"
           >
             <option value="AUTO">
-              Active ({activeEmailDisplay.split('@')[0]})
+              My Requests ({activeEmailDisplay.split('@')[0]})
             </option>
             {knownEmails.map(em => (
               <option key={em} value={em}>
@@ -262,10 +264,31 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
             ))}
             <option value="ALL">All Items (Audit)</option>
           </select>
+
+          {/* Optional Dismiss button */}
+          <button
+            onClick={() => { playClickSound(); setIsDismissed(true); }}
+            title="Minimize Hospital Bed Tracker"
+            style={{
+              background: 'transparent',
+              border: '1px solid #CBD5E1',
+              borderRadius: 7,
+              padding: '4px 8px',
+              color: '#64748B',
+              fontSize: 11,
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 3,
+            }}
+          >
+            <span>Hide</span>
+          </button>
         </div>
       </div>
 
-      {/* ─── Mode Tabs & View Layout Selector ─────────────────── */}
+      {/* ─── Layout Mode & Summary Sub-bar (Active Section Removed) ─── */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -276,49 +299,20 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
         flexWrap: 'wrap',
         gap: 8,
       }}>
-        {/* Left: Active vs History Tabs */}
-        <div style={{ display: 'flex', gap: 6 }}>
-          <button
-            onClick={() => { playClickSound(); setActiveTab('live'); }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 5,
-              padding: '5px 11px',
-              borderRadius: 7,
-              border: activeTab === 'live' ? '1px solid #059669' : '1px solid #E2E8F0',
-              background: activeTab === 'live' ? '#ECFDF5' : '#FFFFFF',
-              color: activeTab === 'live' ? '#059669' : 'var(--tx-muted)',
-              fontSize: 11.5,
-              fontWeight: 700,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Truck size={13} />
-            <span>Active ({activeRequests.length})</span>
-          </button>
-
-          <button
-            onClick={() => { playClickSound(); setActiveTab('history'); }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 5,
-              padding: '5px 11px',
-              borderRadius: 7,
-              border: activeTab === 'history' ? '1px solid #059669' : '1px solid #E2E8F0',
-              background: activeTab === 'history' ? '#ECFDF5' : '#FFFFFF',
-              color: activeTab === 'history' ? '#059669' : 'var(--tx-muted)',
-              fontSize: 11.5,
-              fontWeight: 700,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Clock size={13} />
-            <span>All History ({requests.length})</span>
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{
+            fontSize: 11,
+            fontWeight: 700,
+            padding: '3px 8px',
+            borderRadius: 6,
+            background: '#F1F5F9',
+            color: '#475569',
+          }}>
+            {displayedRequests.length} Total {displayedRequests.length === 1 ? 'Dispatch' : 'Dispatches'}
+          </span>
+          <span style={{ fontSize: 11, color: 'var(--tx-muted)' }}>
+            All requests unified in real-time
+          </span>
         </div>
 
         {/* Right: Layout Mode Switcher (⇄ Swipe Cards vs ☰ Stack List) */}
@@ -368,6 +362,7 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
           </div>
         )}
       </div>
+
 
       {/* ─── Requests List Rendering (Swipe Carousel or List) ────── */}
       {displayedRequests.length === 0 ? (

@@ -15,6 +15,7 @@ import AnimatedWeatherBadge, { AnimatedWeatherIcon, AnimatedWeatherBoxCanvas } f
 import DivyangjanLifelineModal from '../components/DivyangjanLifelineModal'
 import DynamicLandingNavbar from '../components/DynamicLandingNavbar'
 import { MagnetButton } from '../components/reactbits'
+import SafeGroundFooter from '../components/SafeGroundFooter'
 
 interface LandingProps {
   weatherData: WeatherData
@@ -612,28 +613,8 @@ export default function Landing({ weatherData }: LandingProps) {
         </div>
       </section>
 
-      {/* ─── Modern Clean Footer ──────────────────────────────────────────────── */}
-      <footer style={{ borderTop: '1px solid #E2E8F0', padding: '36px 24px', background: '#FFFFFF' }}>
-        <div style={{ maxWidth: 1240, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 30, height: 30, borderRadius: 8, background: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Shield size={16} color="#FFFFFF" />
-            </div>
-            <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>SafeGround Bengaluru</div>
-              <div style={{ fontSize: 11, color: '#64748B' }}>Verified Open Telemetry & Flood Navigation</div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: 20, fontSize: 13, color: '#64748B' }}>
-            <span onClick={() => handleGatedNav('/dashboard', 'Dashboard')} style={{ cursor: 'pointer' }}>Dashboard</span>
-            <span onClick={() => handleGatedNav('/yelahanka', 'Yelahanka Hub')} style={{ cursor: 'pointer' }}>Yelahanka Hub</span>
-            <span onClick={() => handleGatedNav('/risk-map', 'Risk Map')} style={{ cursor: 'pointer' }}>Risk Map</span>
-            <span onClick={() => handleGatedNav('/preparedness', 'Preparedness')} style={{ cursor: 'pointer' }}>Preparedness</span>
-            <span onClick={() => handleGatedNav('/climate', 'Climate')} style={{ cursor: 'pointer' }}>Climate</span>
-          </div>
-        </div>
-      </footer>
+      {/* ─── Modern World-Class Footer ──────────────────────────────────────────────── */}
+      <SafeGroundFooter onLifelineClick={() => setLifelineOpen(true)} />
 
       {/* ─── Divyangjan Lifeline Modal ────────────────────────────────────── */}
       <DivyangjanLifelineModal

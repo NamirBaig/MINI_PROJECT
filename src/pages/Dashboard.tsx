@@ -37,6 +37,7 @@ import {
 import { SpotlightCard, DecryptedText, ShinyText, CountUp, TiltedCard } from '../components/reactbits'
 import MacOSWindow from '../components/MacOSWindow'
 import AppleCitizenAdvisory from '../components/AppleCitizenAdvisory'
+import SafeGroundFooter from '../components/SafeGroundFooter'
 
 interface DashboardProps {
   weatherData: WeatherData
@@ -1193,6 +1194,9 @@ export default function Dashboard({ weatherData }: DashboardProps) {
         onShare={handleShareAlert}
         acknowledgedCount={acknowledgedAlerts.length}
       />
+
+      {/* ─── Modern World-Class Website Footer ─────────────────── */}
+      <SafeGroundFooter onLifelineClick={() => setSosModalOpen(true)} />
 
       {/* ─── MODALS ────────────────────────────────────────────── */}
 
