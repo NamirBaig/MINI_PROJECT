@@ -100,7 +100,7 @@ export default function MobileHeader({ user, onSignOut }: MobileHeaderProps) {
             <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: -0.2, color: '#0F172A', lineHeight: 1.1, display: 'block' }}>
               SAFEGROUND
             </span>
-            <span style={{ fontSize: 9, color: '#059669', fontWeight: 700, letterSpacing: 0.5 }}>
+            <span className="brand-subtitle" style={{ fontSize: 9, color: '#059669', fontWeight: 700, letterSpacing: 0.5 }}>
               BENGALURU
             </span>
           </div>
@@ -133,7 +133,7 @@ export default function MobileHeader({ user, onSignOut }: MobileHeaderProps) {
           }}
         >
           <span style={{ fontSize: 12 }}>♿</span>
-          <span>Lifeline</span>
+          <span className="lifeline-text">Lifeline</span>
           {activeLifelineCount > 0 && (
             <span style={{
               width: 7,

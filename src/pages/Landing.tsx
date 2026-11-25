@@ -13,6 +13,7 @@ import { useToast } from '../context/ToastContext'
 import { playClickSound } from '../utils/audioFeedback'
 import AnimatedWeatherBadge, { AnimatedWeatherIcon, AnimatedWeatherBoxCanvas } from '../components/AnimatedWeatherBadge'
 import DivyangjanLifelineModal from '../components/DivyangjanLifelineModal'
+import DynamicLandingNavbar from '../components/DynamicLandingNavbar'
 import { MagnetButton } from '../components/reactbits'
 
 interface LandingProps {
@@ -78,186 +79,14 @@ export default function Landing({ weatherData }: LandingProps) {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--tx)', position: 'relative', overflowX: 'hidden' }} className="bg-grid-pattern">
-      {/* ─── Floating Island Top Navigation ─────────────────────────────── */}
-      <header style={{ position: 'sticky', top: 16, zIndex: 90, padding: '0 20px', maxWidth: 1240, margin: '0 auto' }}>
-        <motion.div
-          initial={{ y: -16, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.4 }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '12px 24px',
-            borderRadius: 9999,
-            background: 'rgba(255, 255, 255, 0.94)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid #E2E8F0',
-            boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.08)',
-          }}
-        >
-          {/* Logo */}
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-            <div style={{
-              width: 36,
-              height: 36,
-              borderRadius: 10,
-              background: '#059669',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
-            }}>
-              <Shield size={20} color="#FFFFFF" strokeWidth={2.3} />
-            </div>
-            <div>
-              <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.3px', color: '#0F172A' }}>SafeGround</span>
-              <span style={{ display: 'block', fontSize: 10, color: '#059669', fontWeight: 600, letterSpacing: '0.04em' }}>BENGALURU RESILIENCE</span>
-            </div>
-          </Link>
-
-          {/* Desktop Nav Links (Auth Gated) */}
-          <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-            <button
-              onClick={() => handleGatedNav('/dashboard', 'Live Disaster Dashboard')}
-              style={{ background: 'none', border: 'none', color: '#475569', fontSize: 14, fontWeight: 500, cursor: 'pointer', padding: 0 }}
-            >
-              Dashboard
-            </button>
-            <button
-              onClick={() => handleGatedNav('/yelahanka', 'Yelahanka Flood Watch Hub')}
-              style={{ background: 'none', border: 'none', color: '#047857', fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', padding: 0 }}
-            >
-              <Radio size={14} className="live-dot" /> Yelahanka Live Hub
-            </button>
-            <button
-              onClick={() => handleGatedNav('/risk-map', 'Safe Route Navigation')}
-              style={{ background: 'none', border: 'none', color: '#475569', fontSize: 14, fontWeight: 500, cursor: 'pointer', padding: 0 }}
-            >
-              Risk Map & Navigation
-            </button>
-            <button
-              onClick={() => handleGatedNav('/preparedness', 'Family Disaster Preparedness Plan')}
-              style={{ background: 'none', border: 'none', color: '#475569', fontSize: 14, fontWeight: 500, cursor: 'pointer', padding: 0 }}
-            >
-              Preparedness
-            </button>
-            <button
-              onClick={() => handleGatedNav('/climate', 'Climate Archive')}
-              style={{ background: 'none', border: 'none', color: '#475569', fontSize: 14, fontWeight: 500, cursor: 'pointer', padding: 0 }}
-            >
-              Climate Archive
-            </button>
-          </nav>
-
-          {/* Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {/* Divyangjan Lifeline Quick Access */}
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => {
-                playClickSound()
-                setLifelineOpen(true)
-              }}
-              title="Launch Divyangjan Inclusive Lifeline"
-              style={{
-                padding: '6px 12px',
-                borderRadius: 9999,
-                background: '#ECFDF5',
-                border: '1px solid #A7F3D0',
-                color: '#065F46',
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 5,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <span style={{ fontSize: 14 }}>♿</span>
-              <span>Lifeline</span>
-            </motion.button>
-
-            <div className="desktop-nav">
-              <AnimatedWeatherBadge
-                condition={weatherData.condition}
-                temp={weatherData.currentTemp}
-                size={16}
-                showConditionText={true}
-              />
-            </div>
-
-            {user ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button
-                  onClick={() => handleGatedNav('/dashboard', 'Disaster Dashboard')}
-                  className="btn-shiny"
-                  style={{ padding: '7px 14px', fontSize: 13, borderRadius: 9999, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
-                >
-                  <span>Dashboard</span>
-                  <ArrowRight size={14} />
-                </button>
-                <button
-                  onClick={handleSignOut}
-                  title="Sign Out"
-                  style={{
-                    padding: '7px 12px',
-                    borderRadius: 9999,
-                    background: '#FFF1F2',
-                    border: '1px solid #FECDD3',
-                    color: '#E11D48',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  <LogOut size={13} />
-                  <span className="desktop-nav">Sign Out</span>
-                </button>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Link to="/auth?tab=login" onClick={() => playClickSound()} style={{ textDecoration: 'none' }}>
-                  <motion.button
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    style={{
-                      padding: '7px 14px',
-                      fontSize: 13,
-                      borderRadius: 9999,
-                      background: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
-                      color: '#1E293B',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Sign In
-                  </motion.button>
-                </Link>
-
-                <Link to="/auth?tab=signup" onClick={() => playClickSound()} style={{ textDecoration: 'none' }}>
-                  <motion.button
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="btn-shiny"
-                    style={{ padding: '7px 15px', fontSize: 13, borderRadius: 9999 }}
-                  >
-                    <UserPlus size={13} />
-                    <span>Get Started</span>
-                  </motion.button>
-                </Link>
-              </div>
-            )}
-          </div>
-        </motion.div>
-      </header>
+      {/* ─── Apple Dynamic Island Top Navigation ───────────────────────── */}
+      <DynamicLandingNavbar
+        weatherData={weatherData}
+        user={user}
+        onSignOut={handleSignOut}
+        onOpenLifeline={() => setLifelineOpen(true)}
+        onGatedNav={handleGatedNav}
+      />
 
       {/* ─── Hero Section ───────────────────────────────────────────────── */}
       <section style={{ maxWidth: 1240, margin: '50px auto 80px', padding: '0 24px', position: 'relative', zIndex: 1 }}>

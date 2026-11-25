@@ -674,6 +674,34 @@ html, body, button, a, input, select, textarea {
   }
 }
 
+/* Dynamic Island & Responsive Landing Navigation */
+@media (max-width: 860px) {
+  .desktop-nav {
+    display: none !important;
+  }
+  .mobile-island-trigger {
+    display: flex !important;
+  }
+}
+
+@media (min-width: 861px) {
+  .desktop-nav {
+    display: flex !important;
+  }
+  .mobile-island-trigger {
+    display: none !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .brand-subtitle {
+    display: none !important;
+  }
+  .lifeline-text {
+    display: none !important;
+  }
+}
+
 /* Responsive Cockpit & Metrics Grid (Apple Control Center Style) */
 .cockpit-grid {
   display: grid;
