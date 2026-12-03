@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { HeartPulse, Droplets, X, ChevronUp, ShieldCheck } from 'lucide-react'
 import { playClickSound } from '../utils/audioFeedback'
+import { getTotalReliefFunds, subscribeToDonations } from '../services/incidentAndReliefService'
 import DisasterDonationModal from './DisasterDonationModal'
 import CitizenDamageReportModal from './CitizenDamageReportModal'
 import DivyangjanLifelineModal from './DivyangjanLifelineModal'
@@ -11,6 +12,19 @@ export default function FloatingReliefWidget() {
   const [donationOpen, setDonationOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
   const [lifelineOpen, setLifelineOpen] = useState(false)
+  const [reliefTotals, setReliefTotals] = useState(() => getTotalReliefFunds())
+
+  useEffect(() => {
+    setReliefTotals(getTotalReliefFunds())
+    return subscribeToDonations(() => {
+      setReliefTotals(getTotalReliefFunds())
+    })
+  }, [])
+
+  const compactFund =
+    reliefTotals.totalAmount >= 100000
+      ? `₹${(reliefTotals.totalAmount / 100000).toFixed(2)}L`
+      : `₹${reliefTotals.totalAmount.toLocaleString('en-IN')}`
 
   return (
     <>
@@ -79,7 +93,9 @@ export default function FloatingReliefWidget() {
                 </div>
                 <div>
                   <div style={{ color: '#34D399', fontWeight: 800 }}>Disaster Relief Fund</div>
-                  <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)' }}>Max ₹10 Lakh • 80G Tax Exemption</div>
+                  <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)' }}>
+                    Live: {compactFund} ({reliefTotals.totalTransactions}) • 80G
+                  </div>
                 </div>
               </motion.button>
 
@@ -224,6 +240,21 @@ export default function FloatingReliefWidget() {
 
           <span style={{ fontSize: '12px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '0.4px' }}>
             Relief & Field Reports
+          </span>
+
+          <span
+            style={{
+              fontSize: '11px',
+              fontWeight: 800,
+              color: '#6EE7B7',
+              background: 'rgba(16, 185, 129, 0.18)',
+              border: '1px solid rgba(52, 211, 153, 0.35)',
+              borderRadius: '999px',
+              padding: '2px 7px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {compactFund}
           </span>
 
           <motion.div animate={{ rotate: expanded ? 180 : 0 }} style={{ display: 'flex', alignItems: 'center' }}>

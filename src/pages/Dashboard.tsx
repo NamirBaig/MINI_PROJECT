@@ -676,8 +676,15 @@ export default function Dashboard({ weatherData }: DashboardProps) {
                 <HeartPulse size={20} color="#30B0C7" />
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Relief Fund</div>
-                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>80G Tax Exemption</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <div className="cockpit-tile-title" style={{ fontSize: 13.5, fontWeight: 700, color: '#000000', lineHeight: 1.2 }}>Relief Fund</div>
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 7px', borderRadius: 999, background: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', whiteSpace: 'nowrap' }}>
+                    ₹{reliefTotals.totalAmount >= 100000 ? `${(reliefTotals.totalAmount / 100000).toFixed(2)}L` : reliefTotals.totalAmount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <div className="cockpit-tile-desc" style={{ fontSize: 11, color: '#8E8E93', marginTop: 2 }}>
+                  {reliefTotals.totalTransactions > 0 ? `Live • ${reliefTotals.totalTransactions} donations • 80G` : 'Live 80G Tax Exemption'}
+                </div>
               </div>
             </motion.button>
           </div>
