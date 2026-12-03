@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Clock, CheckCircle2, XCircle, Truck, HeartPulse, Bed,
@@ -606,263 +607,282 @@ export default function CitizenRequestTracker({ onRequestClick }: CitizenRequest
         </div>
       )}
 
-      {/* ─── Modal 1: Official Email Dispatch Memorandum ────────── */}
-      <AnimatePresence>
-        {emailMemoRequest && (
-          <div style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 10000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-            background: 'rgba(2, 6, 4, 0.85)',
-            backdropFilter: 'blur(20px)',
-          }}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+      {/* ─── Modal 1: Official Email Dispatch Memorandum (Portaled outside bento-card transform) ────────── */}
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {emailMemoRequest && (
+            <div
+              onClick={() => setEmailMemoRequest(null)}
               style={{
-                width: '100%',
-                maxWidth: 580,
-                maxHeight: '90vh',
-                overflowY: 'auto',
-                background: '#0B1612',
-                border: '1px solid #10B981',
-                borderRadius: 16,
-                padding: '22px 24px',
-                color: '#FFFFFF',
-                boxShadow: '0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(16, 185, 129, 0.25)',
+                position: 'fixed',
+                inset: 0,
+                zIndex: 10050,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '16px',
+                background: 'rgba(2, 6, 4, 0.85)',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
               }}
             >
-              {/* Email Client Header */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: 12, marginBottom: 14 }}>
-                <div>
-                  <div style={{ fontSize: 11, color: '#34D399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
-                    <Mail size={13} /> OFFICIAL DISPATCH NOTIFICATION
+              <motion.div
+                onClick={(e) => e.stopPropagation()}
+                initial={{ opacity: 0, scale: 0.95, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                style={{
+                  width: '100%',
+                  maxWidth: 620,
+                  maxHeight: '88vh',
+                  overflowY: 'auto',
+                  background: '#0B1612',
+                  border: '1px solid #10B981',
+                  borderRadius: 18,
+                  padding: '22px 24px',
+                  color: '#FFFFFF',
+                  boxShadow: '0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(16, 185, 129, 0.25)',
+                  overflowWrap: 'anywhere',
+                  wordBreak: 'break-word',
+                }}
+              >
+                {/* Email Client Header */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, borderBottom: '1px solid rgba(255, 255, 255, 0.12)', paddingBottom: 12, marginBottom: 14 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 11, color: '#34D399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
+                      <Mail size={13} /> OFFICIAL DISPATCH NOTIFICATION
+                    </div>
+                    <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#FFFFFF' }}>
+                      Government of Karnataka Emergency Command
+                    </h3>
                   </div>
-                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>
-                    Government of Karnataka Emergency Command
-                  </h3>
+
+                  <button
+                    onClick={() => setEmailMemoRequest(null)}
+                    aria-label="Close official notice"
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.1)',
+                      border: '1px solid rgba(255, 255, 255, 0.18)',
+                      borderRadius: '50%',
+                      width: 30,
+                      height: 30,
+                      flexShrink: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#FFFFFF',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ✕
+                  </button>
                 </div>
 
-                <button
-                  onClick={() => setEmailMemoRequest(null)}
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
-                    borderRadius: '50%',
-                    width: 28,
-                    height: 28,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#FFFFFF',
-                    cursor: 'pointer',
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-
-              {/* Email Envelope Metadata */}
-              <div style={{
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: 8,
-                padding: '10px 12px',
-                fontSize: 11.5,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 4,
-                marginBottom: 14,
-              }}>
-                <div><span style={{ color: 'var(--tx-muted)' }}>From:</span> <b>SafeGround Incident Command &lt;disaster.relief@karnataka.gov.in&gt;</b></div>
-                <div><span style={{ color: 'var(--tx-muted)' }}>To:</span> <b style={{ color: '#34D399' }}>{emailMemoRequest.requesterEmail}</b> ({emailMemoRequest.requesterName})</div>
-                <div><span style={{ color: 'var(--tx-muted)' }}>Date:</span> {emailMemoRequest.emailNotificationTimestamp ? new Date(emailMemoRequest.emailNotificationTimestamp).toLocaleString() : new Date().toLocaleString()}</div>
-                <div>
-                  <span style={{ color: 'var(--tx-muted)' }}>Subject:</span>{' '}
-                  <b style={{ color: emailMemoRequest.status === 'APPROVED' ? '#34D399' : '#F87171' }}>
-                    {emailMemoRequest.status === 'APPROVED'
-                      ? `[URGENT DISPATCH] Bed Reservation & 108 Ambulance Confirmed — #${emailMemoRequest.id.slice(0, 8)}`
-                      : `[OFFICIAL NOTICE] SafeGround Triage Decision & Redirection — #${emailMemoRequest.id.slice(0, 8)}`}
-                  </b>
-                </div>
-              </div>
-
-              {/* Email Printable Memo Body */}
-              <div style={{
-                background: 'rgba(0, 0, 0, 0.45)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
-                borderRadius: 10,
-                padding: '14px 16px',
-                fontSize: 12,
-                lineHeight: 1.5,
-              }}>
-                <div style={{ textAlign: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 8, marginBottom: 12 }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 700, color: '#FBBF24', letterSpacing: 0.5 }}>
-                    STATE NATURAL DISASTER MANAGEMENT CELL (KSNDMC) & BBMP
-                  </div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#FFFFFF', marginTop: 2 }}>
-                    OFFICIAL EMERGENCY DISPATCH MEMORANDUM
-                  </div>
-                  <div style={{ fontSize: 10.5, color: 'var(--tx-muted)' }}>Token: {emailMemoRequest.id}</div>
-                </div>
-
-                <p style={{ margin: '0 0 10px' }}>
-                  Dear <b>{emailMemoRequest.requesterName}</b>,
-                </p>
-
-                {emailMemoRequest.status === 'APPROVED' ? (
-                  <>
-                    <p style={{ margin: '0 0 12px' }}>
-                      Your emergency distress request for <b>{emailMemoRequest.quantity}x {emailMemoRequest.resourceType}</b> in <b>{emailMemoRequest.zone} Zone</b> has been officially <b style={{ color: '#34D399' }}>ACCEPTED</b>. Transport and facility reservations have been locked:
-                    </p>
-
-                    <div style={{
-                      background: 'rgba(16, 185, 129, 0.08)',
-                      border: '1px solid rgba(16, 185, 129, 0.25)',
-                      borderRadius: 8,
-                      padding: '10px 12px',
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                      gap: 6,
-                      marginBottom: 12,
-                    }}>
-                      <div><span style={{ color: 'var(--tx-muted)' }}>Hospital:</span><br /><b style={{ color: '#FFFFFF' }}>{emailMemoRequest.allocatedHospital}</b></div>
-                      <div><span style={{ color: 'var(--tx-muted)' }}>Reserved Bed:</span><br /><b style={{ color: '#34D399' }}>{emailMemoRequest.hospitalBedNumber}</b></div>
-                      <div><span style={{ color: 'var(--tx-muted)' }}>Vehicle:</span><br /><b style={{ color: '#38BDF8' }}>{emailMemoRequest.dispatchVehicle}</b></div>
-                      <div><span style={{ color: 'var(--tx-muted)' }}>Pilot Contact:</span><br /><b style={{ color: '#FBBF24' }}>{emailMemoRequest.driverName} ({emailMemoRequest.driverPhone})</b></div>
-                      <div style={{ gridColumn: '1 / -1' }}><span style={{ color: 'var(--tx-muted)' }}>Estimated Arrival:</span><br /><b style={{ color: '#10B981', fontSize: 13 }}>{emailMemoRequest.dispatchEta || '12-15 mins'}</b></div>
-                    </div>
-
-                    <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.75)', marginBottom: 10 }}>
-                      <b>Instructions:</b> Please ensure the patient is ready for transfer. Keep your phone ({emailMemoRequest.requesterPhone}) active. The pilot has been dispatched directly to <b>{emailMemoRequest.address}</b>.
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p style={{ margin: '0 0 12px' }}>
-                      Your emergency request for <b>{emailMemoRequest.quantity}x {emailMemoRequest.resourceType}</b> was evaluated by the municipal emergency triage cell. In accordance with current quota protocols, hospital inpatient beds have been allocated to critical trauma cases.
-                    </p>
-
-                    <div style={{
-                      background: 'rgba(239, 68, 68, 0.1)',
-                      border: '1px solid rgba(239, 68, 68, 0.25)',
-                      borderRadius: 8,
-                      padding: '10px 12px',
-                      marginBottom: 12,
-                    }}>
-                      <div style={{ color: '#F87171', fontWeight: 700, marginBottom: 2 }}>Designated Relief Redirection:</div>
-                      <div style={{ color: '#FFFFFF', fontWeight: 600 }}>{emailMemoRequest.redirectShelter}</div>
-                      <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', marginTop: 3 }}>
-                        Rationale: {emailMemoRequest.actionNotes}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {/* Digital Signature Footer */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 10, marginTop: 12 }}>
+                {/* Email Envelope Metadata */}
+                <div style={{
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: 10,
+                  padding: '12px 14px',
+                  fontSize: 12,
+                  lineHeight: 1.55,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 5,
+                  marginBottom: 14,
+                }}>
+                  <div><span style={{ color: '#94A3B8' }}>From:</span> <b style={{ color: '#F8FAFC' }}>SafeGround Incident Command &lt;disaster.relief@karnataka.gov.in&gt;</b></div>
+                  <div><span style={{ color: '#94A3B8' }}>To:</span> <b style={{ color: '#34D399' }}>{emailMemoRequest.requesterEmail}</b> <span style={{ color: '#E2E8F0' }}>({emailMemoRequest.requesterName})</span></div>
+                  <div><span style={{ color: '#94A3B8' }}>Date:</span> <span style={{ color: '#E2E8F0' }}>{emailMemoRequest.emailNotificationTimestamp ? new Date(emailMemoRequest.emailNotificationTimestamp).toLocaleString() : new Date().toLocaleString()}</span></div>
                   <div>
-                    <div style={{ fontSize: 10.5, color: 'var(--tx-muted)' }}>Digitally Authenticated By:</div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#FFFFFF' }}>{emailMemoRequest.reviewedBy || 'BBMP Disaster Command'}</div>
-                    <div style={{ fontSize: 10, color: '#34D399' }}>Verified Government Token • SafeGround Incident Grid</div>
-                  </div>
-
-                  <div style={{ textAlign: 'right', fontFamily: 'monospace', fontSize: 9.5, color: 'rgba(255,255,255,0.4)' }}>
-                    <div>[BARCODE: BLR-{emailMemoRequest.id.slice(0, 8)}]</div>
-                    <div>SECURE-VERIFIED-SHA256</div>
+                    <span style={{ color: '#94A3B8' }}>Subject:</span>{' '}
+                    <b style={{ color: (emailMemoRequest.status === 'APPROVED' || emailMemoRequest.status === 'DISPATCHED') ? '#34D399' : '#F87171' }}>
+                      {(emailMemoRequest.status === 'APPROVED' || emailMemoRequest.status === 'DISPATCHED')
+                        ? `[URGENT DISPATCH] Bed Reservation & 108 Ambulance Confirmed — #${emailMemoRequest.id.slice(0, 8)}`
+                        : `[OFFICIAL NOTICE] SafeGround Triage Decision & Redirection — #${emailMemoRequest.id.slice(0, 8)}`}
+                    </b>
                   </div>
                 </div>
-              </div>
 
-              {/* Modal Actions */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-                <button
-                  type="button"
-                  disabled={emailSending}
-                  onClick={async () => {
-                    playClickSound()
-                    setEmailSending(true)
-                    try {
-                      await sendEmergencyDispatchEmail(emailMemoRequest)
-                      playSuccessSound()
-                      toast.success('Dispatched to Inbox', `Official memorandum sent to ${emailMemoRequest.requesterEmail}`)
-                    } catch {
-                      toast.alert('Notice', 'Failed to dispatch email.')
-                    } finally {
-                      setEmailSending(false)
-                    }
-                  }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    padding: '8px 14px',
-                    borderRadius: 7,
-                    background: 'rgba(56, 189, 248, 0.12)',
-                    border: '1px solid rgba(56, 189, 248, 0.35)',
-                    color: '#38BDF8',
-                    fontSize: 11.5,
-                    fontWeight: 600,
-                    cursor: emailSending ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  <Mail size={12} /> {emailSending ? 'Sending...' : `Send to Inbox`}
-                </button>
+                {/* Email Printable Memo Body */}
+                <div style={{
+                  background: 'rgba(0, 0, 0, 0.45)',
+                  border: '1px solid rgba(16, 185, 129, 0.25)',
+                  borderRadius: 12,
+                  padding: '16px 18px',
+                  fontSize: 12.5,
+                  lineHeight: 1.6,
+                  color: '#E2E8F0',
+                }}>
+                  <div style={{ textAlign: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 10, marginBottom: 14 }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 700, color: '#FBBF24', letterSpacing: 0.5 }}>
+                      STATE NATURAL DISASTER MANAGEMENT CELL (KSNDMC) & BBMP
+                    </div>
+                    <div style={{ fontSize: 14.5, fontWeight: 700, color: '#FFFFFF', marginTop: 3 }}>
+                      OFFICIAL EMERGENCY DISPATCH MEMORANDUM
+                    </div>
+                    <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 2 }}>Token: {emailMemoRequest.id}</div>
+                  </div>
 
-                <button
-                  onClick={() => {
-                    toast.copy(emailMemoRequest.id)
-                  }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    padding: '8px 14px',
-                    borderRadius: 7,
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    color: '#FFFFFF',
-                    fontSize: 11.5,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Copy size={12} /> Copy Token
-                </button>
+                  <p style={{ margin: '0 0 10px', color: '#FFFFFF' }}>
+                    Dear <b>{emailMemoRequest.requesterName}</b>,
+                  </p>
 
-                <button
-                  onClick={() => setEmailMemoRequest(null)}
-                  style={{
-                    padding: '8px 16px',
-                    borderRadius: 7,
-                    background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-                    border: 'none',
-                    color: '#030604',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Close Receipt
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+                  {(emailMemoRequest.status === 'APPROVED' || emailMemoRequest.status === 'DISPATCHED') ? (
+                    <>
+                      <p style={{ margin: '0 0 12px' }}>
+                        Your emergency distress request for <b>{emailMemoRequest.quantity}x {emailMemoRequest.resourceType}</b> in <b>{emailMemoRequest.zone} Zone</b> has been officially <b style={{ color: '#34D399' }}>{emailMemoRequest.status === 'DISPATCHED' ? 'DISPATCHED' : 'ACCEPTED'}</b>. Transport and facility reservations have been locked:
+                      </p>
 
-      {/* Emergency Request Modal */}
-      <EmergencyRequestModal
-        isOpen={modalOpen}
-        onClose={() => {
-          setModalOpen(false)
-          refresh()
-        }}
-      />
+                      <div style={{
+                        background: 'rgba(16, 185, 129, 0.08)',
+                        border: '1px solid rgba(16, 185, 129, 0.28)',
+                        borderRadius: 10,
+                        padding: '12px 14px',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                        gap: 10,
+                        marginBottom: 12,
+                      }}>
+                        <div><span style={{ color: '#94A3B8', fontSize: 11 }}>Hospital:</span><br /><b style={{ color: '#FFFFFF' }}>{emailMemoRequest.allocatedHospital}</b></div>
+                        <div><span style={{ color: '#94A3B8', fontSize: 11 }}>Reserved Bed:</span><br /><b style={{ color: '#34D399' }}>{emailMemoRequest.hospitalBedNumber}</b></div>
+                        <div><span style={{ color: '#94A3B8', fontSize: 11 }}>Vehicle:</span><br /><b style={{ color: '#38BDF8' }}>{emailMemoRequest.dispatchVehicle}</b></div>
+                        <div><span style={{ color: '#94A3B8', fontSize: 11 }}>Pilot Contact:</span><br /><b style={{ color: '#FBBF24' }}>{emailMemoRequest.driverName} ({emailMemoRequest.driverPhone})</b></div>
+                        <div style={{ gridColumn: '1 / -1' }}><span style={{ color: '#94A3B8', fontSize: 11 }}>Estimated Arrival:</span><br /><b style={{ color: '#10B981', fontSize: 13.5 }}>{emailMemoRequest.dispatchEta || '12-15 mins'}</b></div>
+                      </div>
+
+                      <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.82)', marginBottom: 10 }}>
+                        <b>Instructions:</b> Please ensure the patient is ready for transfer. Keep your phone ({emailMemoRequest.requesterPhone}) active. The unit has been dispatched directly to <b>{emailMemoRequest.address}</b>.
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p style={{ margin: '0 0 12px' }}>
+                        Your emergency request for <b>{emailMemoRequest.quantity}x {emailMemoRequest.resourceType}</b> was evaluated by the municipal emergency triage cell. In accordance with current quota protocols, hospital inpatient beds have been allocated to critical trauma cases.
+                      </p>
+
+                      <div style={{
+                        background: 'rgba(239, 68, 68, 0.12)',
+                        border: '1px solid rgba(239, 68, 68, 0.3)',
+                        borderRadius: 10,
+                        padding: '12px 14px',
+                        marginBottom: 12,
+                      }}>
+                        <div style={{ color: '#F87171', fontWeight: 700, marginBottom: 3 }}>Designated Relief Redirection:</div>
+                        <div style={{ color: '#FFFFFF', fontWeight: 600 }}>{emailMemoRequest.redirectShelter}</div>
+                        {emailMemoRequest.actionNotes && (
+                          <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.78)', marginTop: 4 }}>
+                            Rationale: {emailMemoRequest.actionNotes}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Digital Signature Footer */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10, borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 10, marginTop: 12 }}>
+                    <div>
+                      <div style={{ fontSize: 10.5, color: '#94A3B8' }}>Digitally Authenticated By:</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: '#FFFFFF' }}>{emailMemoRequest.reviewedBy || 'BBMP Disaster Command'}</div>
+                      <div style={{ fontSize: 10.5, color: '#34D399' }}>Verified Government Token • SafeGround Incident Grid</div>
+                    </div>
+
+                    <div style={{ textAlign: 'right', fontFamily: 'monospace', fontSize: 10, color: 'rgba(255,255,255,0.5)' }}>
+                      <div>[BARCODE: BLR-{emailMemoRequest.id.slice(0, 8)}]</div>
+                      <div>SECURE-VERIFIED-SHA256</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Modal Actions */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+                  <button
+                    type="button"
+                    disabled={emailSending}
+                    onClick={async () => {
+                      playClickSound()
+                      setEmailSending(true)
+                      try {
+                        await sendEmergencyDispatchEmail(emailMemoRequest)
+                        playSuccessSound()
+                        toast.success('Dispatched to Inbox', `Official memorandum sent to ${emailMemoRequest.requesterEmail}`)
+                      } catch {
+                        toast.alert('Notice', 'Failed to dispatch email.')
+                      } finally {
+                        setEmailSending(false)
+                      }
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '8px 14px',
+                      borderRadius: 8,
+                      background: 'rgba(56, 189, 248, 0.14)',
+                      border: '1px solid rgba(56, 189, 248, 0.38)',
+                      color: '#38BDF8',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: emailSending ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    <Mail size={13} /> {emailSending ? 'Sending...' : `Send to Inbox`}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      toast.copy(emailMemoRequest.id)
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '8px 14px',
+                      borderRadius: 8,
+                      background: 'rgba(255,255,255,0.08)',
+                      border: '1px solid rgba(255,255,255,0.18)',
+                      color: '#FFFFFF',
+                      fontSize: 12,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Copy size={13} /> Copy Token
+                  </button>
+
+                  <button
+                    onClick={() => setEmailMemoRequest(null)}
+                    style={{
+                      padding: '8px 16px',
+                      borderRadius: 8,
+                      background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                      border: 'none',
+                      color: '#030604',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Close Receipt
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+
+      {/* Emergency Request Modal (Portaled outside bento-card transform) */}
+      {typeof document !== 'undefined' && createPortal(
+        <EmergencyRequestModal
+          isOpen={modalOpen}
+          onClose={() => {
+            setModalOpen(false)
+            refresh()
+          }}
+        />,
+        document.body
+      )}
     </div>
   )
 }
